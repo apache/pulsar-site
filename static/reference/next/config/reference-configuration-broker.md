@@ -5367,6 +5367,17 @@ Driver to use to offload old data to long term storage
 
 **Category**: Storage (Ledger Offloading)
 
+### managedLedgerOffloadFlowPermitsPerSecond
+The number of bytes permitted per second to read from bookies for offloading on this broker. A non-positive value disables offload read throttling.
+
+**Type**: `long`
+
+**Default**: `-1`
+
+**Dynamic**: `false`
+
+**Category**: Storage (Ledger Offloading)
+
 ### managedLedgerOffloadMaxThreads
 Maximum number of thread pool threads for ledger offloading
 
