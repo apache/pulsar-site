@@ -2159,7 +2159,7 @@ Enables evaluating subscription pattern on broker side. Note: This config no lon
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2170,7 +2170,7 @@ Enables watching topic add/remove events on broker side for subscription pattern
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2834,7 +2834,7 @@ Max length of subscription pattern
 
 **Default**: `50`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -4703,7 +4703,7 @@ Bad or malicious regex patterns requiring extensive backtracing could cause high
 
 **Default**: `RE2J_WITH_JDK_FALLBACK`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Server
 
