@@ -4541,7 +4541,7 @@ Minimum time in seconds between round starts for consumed ledger trimming and cu
 **Category**: Server
 
 ### skipBrokerShutdownOnOOM
-Flag to skip broker shutdown when broker handles Out of memory error
+Flag to skip broker shutdown when broker handles Out of memory error. The flag does not stop the JVM exit of -Dpulsar.allocator.exit_on_oom=true, which bin/pulsar sets. To keep the broker running after such an error, also add -Dpulsar.allocator.exit_on_oom=false to PULSAR_EXTRA_OPTS.
 
 **Type**: `boolean`
 
