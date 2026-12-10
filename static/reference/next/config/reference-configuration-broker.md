@@ -4089,6 +4089,17 @@ Max size of messages.
 
 **Category**: Server
 
+### maxMessageUncompressedSize
+Max uncompressed size of a message payload that the broker decompresses, for example when returning messages through the admin API or when compacting a topic. A compressed message whose uncompressed size is larger is rejected. The limit is never lower than maxMessageSize: a lower value is raised to it, so a message the broker accepts is not rejected because of this setting. Setting this to 0 or a negative value disables the limit.
+
+**Type**: `int`
+
+**Default**: `268435456`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### maxNumPartitionsPerPartitionedTopic
 The number of partitions per partitioned topic.
 If try to create or update partitioned topics by exceeded number of partitions, then fail.
