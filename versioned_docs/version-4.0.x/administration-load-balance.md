@@ -211,6 +211,8 @@ This strategy tends to distribute load uniformly across all brokers. This strate
 To use the `UniformLoadShedder` strategy, configure brokers with this value.
 `loadBalancerLoadSheddingStrategy=org.apache.pulsar.broker.loadbalance.impl.UniformLoadShedder`
 
+To limit the number of bundles that `UniformLoadShedder` unloads in one shedding cycle, set `maxUnloadBundleNumPerShedding`. The default `-1` means no limit.
+
 ## Unload topics and bundles
 
 You can "unload" a topic in Pulsar manual admin operations. Unloading means closing topics, releasing ownership, and reassigning topics to a new broker, based on the current load.
