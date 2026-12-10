@@ -150,7 +150,12 @@ loadBalancerLoadPlacementStrategy=org.apache.pulsar.broker.loadbalance.impl.AvgS
 
 # Share of the load difference between the two brokers to move in one cycle. 0.5 equalizes the pair.
 maxUnloadPercentage=0.5
+
+# Maximum number of bundles that one shedding cycle unloads across all broker pairs. -1 means no limit.
+maxUnloadBundleNumPerShedding=-1
 ```
+
+From Pulsar 5.1.0, AvgShedder honors `maxUnloadBundleNumPerShedding`. Without a limit, one shedding cycle unloads every bundle that fits into the share that `maxUnloadPercentage` sets. On a broker with many small bundles, that can be hundreds of bundles. See [Limit the bundle moves after shedding resumes](administration-rolling-upgrade.md#limit-the-bundle-moves-after-shedding-resumes).
 
 If you configure one of the other shedding strategies below while leaving `loadBalancerLoadPlacementStrategy` at its default, the broker falls back to the `LeastLongTermMessageRate` placement strategy and logs a warning. For the details of the algorithm, see [AvgShedder](concepts-broker-load-balancing-concepts.md#avgshedder) in the load balancing concepts.
 
