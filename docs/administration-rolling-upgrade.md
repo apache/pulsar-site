@@ -120,13 +120,13 @@ Before Pulsar 5.1.0, no setting limits the number of bundles in a shedding cycle
 
 From Pulsar 5.1.0, AvgShedder honors `maxUnloadBundleNumPerShedding`. The setting limits the number of bundles that one shedding cycle unloads across all broker pairs. Set it before you restore `loadBalancerSheddingEnabled`.
 
-To choose the limit, take the number of topics that the destination broker loads in a few seconds, and divide it by the average number of topics in a bundle. The `Created topic` lines in the log of the destination broker show how many topics it loads per second. For example, a broker that loads about 100 topics per second loads the topics of 50 bundles with 10 topics each in about 5 seconds:
+To choose the limit, take the number of topics that the destination broker loads in a few seconds, and divide it by the average number of topics in a bundle. The `Loaded topic` lines in the log of the destination broker show how many topics it loads per second. For example, a broker that loads about 100 topics per second loads the topics of 50 bundles with 10 topics each in about 5 seconds:
 
 ```shell
 pulsar-admin brokers update-dynamic-config --config maxUnloadBundleNumPerShedding --value 50
 ```
 
-Keep `maxUnloadPercentage` at 0.5 when you set the limit. AvgShedder selects the largest bundles that fit into the share first, so the limit then moves as much load as possible with the fewest bundles. The limit doesn't change which bundles AvgShedder selects. When one bundle carries more load than the share, the limit reduces the number of small bundles in one shedding cycle, and later shedding cycles can still move the rest.
+Keep `maxUnloadPercentage` at 0.5 when you set the limit. AvgShedder selects the largest bundles that fit into the share first, so the limit then moves as much load as possible with the fewest bundles. The limit doesn't change how AvgShedder selects bundles. It only stops the selection once the shedding cycle has selected that many bundles. When one bundle carries more load than the share, the limit reduces the number of small bundles in one shedding cycle, and later shedding cycles can still move the rest.
 
 A broker pair that the limit stops before it selects a bundle keeps its hit counts and sheds in the next shedding cycle. A broker pair that the limit stops partway through resets its hit counts, like any other broker pair that sheds. The broker pair sheds its remaining bundles only after it reaches a hit count threshold again. With the default `loadBalancerAvgShedderHitCountHighThreshold` of 2 and the default `loadBalancerSheddingIntervalMinutes` of 1, this takes at least 2 minutes.
 
