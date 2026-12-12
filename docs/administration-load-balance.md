@@ -236,6 +236,8 @@ This strategy tends to distribute load uniformly across all brokers. This strate
 To use the `UniformLoadShedder` strategy, configure brokers with this value.
 `loadBalancerLoadSheddingStrategy=org.apache.pulsar.broker.loadbalance.impl.UniformLoadShedder`
 
+To limit the number of bundles that `UniformLoadShedder` unloads in one shedding cycle, set `maxUnloadBundleNumPerShedding`. The default `-1` means no limit.
+
 ### TransferShedder
 
 This strategy is the default of the **extensible** load manager and is only available there. It transfers bundles from more loaded to less loaded brokers, targeting a standard deviation below `loadBalancerBrokerLoadTargetStd` (0.25). It also checks for underloaded and overloaded brokers even when that target is met, subject to hit counts and other shedding limits. Destinations are pre-assigned, allowing clients that support broker redirection to reconnect without a lookup.
