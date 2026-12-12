@@ -2707,3 +2707,114 @@ $ pulsar-admin namespaces remove-dispatcher-pause-on-ack-state-persistent option
 | `[-h, --help]` | Show this help message and exit.|false|
 | `[-v, --version]` | Print version information and exit.|false|
 
+
+## get-broker-side-subscription-pattern-evaluation
+
+Get broker-side subscription pattern evaluation setting for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces get-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## set-broker-side-subscription-pattern-evaluation
+
+Enable or disable broker-side subscription pattern evaluation for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces set-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--enable, -e]` | Enable broker-side subscription pattern evaluation|false|
+| `[--disable, -d]` | Disable broker-side subscription pattern evaluation|false|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## remove-broker-side-subscription-pattern-evaluation
+
+Remove broker-side subscription pattern evaluation override for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces remove-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## get-subscription-pattern-max-length
+
+Get max subscription pattern length for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces get-subscription-pattern-max-length options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## set-subscription-pattern-max-length
+
+Set max subscription pattern length for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces set-subscription-pattern-max-length options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--max-length, -l]` | Max length of subscription pattern|0|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## remove-subscription-pattern-max-length
+
+Remove max subscription pattern length override for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces remove-subscription-pattern-max-length options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+

@@ -3342,6 +3342,9 @@
                     "dispatcherPauseOnAckStatePersistentEnabled": {
                         "type": "boolean"
                     },
+                    "enableBrokerSideSubscriptionPatternEvaluation": {
+                        "type": "boolean"
+                    },
                     "encryption_required": {
                         "type": "boolean"
                     },
@@ -3486,6 +3489,10 @@
                             "$ref": "#/components/schemas/DispatchRate"
                         },
                         "type": "object"
+                    },
+                    "subscriptionPatternMaxLength": {
+                        "format": "int32",
+                        "type": "integer"
                     },
                     "subscription_auth_mode": {
                         "enum": [
@@ -9338,6 +9345,146 @@
                 ]
             }
         },
+        "/admin/v2/namespaces/{tenant}/{namespace}/enableBrokerSideSubscriptionPatternEvaluation": {
+            "delete": {
+                "operationId": "removeBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Remove broker-side subscription pattern evaluation override for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "get": {
+                "operationId": "getBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "boolean"
+                                }
+                            }
+                        },
+                        "description": "Get broker-side subscription pattern evaluation setting for a namespace."
+                    },
+                    "204": {
+                        "description": "No override is set on this namespace"
+                    },
+                    "403": {
+                        "description": "Don't have admin permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Get broker-side subscription pattern evaluation setting for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "post": {
+                "operationId": "setBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
+                    "description": "Whether to enable broker-side subscription pattern evaluation",
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    },
+                    "412": {
+                        "description": "Invalid parameter value"
+                    }
+                },
+                "summary": "Set broker-side subscription pattern evaluation setting for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            }
+        },
         "/admin/v2/namespaces/{tenant}/{namespace}/encryptionRequired": {
             "get": {
                 "operationId": "getEncryptionRequired",
@@ -13700,6 +13847,148 @@
                     }
                 },
                 "summary": "Set subscription expiration time in minutes for namespace",
+                "tags": [
+                    "namespaces"
+                ]
+            }
+        },
+        "/admin/v2/namespaces/{tenant}/{namespace}/subscriptionPatternMaxLength": {
+            "delete": {
+                "operationId": "removeSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Remove max subscription pattern length override for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "get": {
+                "operationId": "getSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "description": "Get max subscription pattern length for a namespace."
+                    },
+                    "204": {
+                        "description": "No override is set on this namespace"
+                    },
+                    "403": {
+                        "description": "Don't have admin permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Get max subscription pattern length for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "post": {
+                "operationId": "setSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "format": "int32",
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "description": "Max length of subscription pattern",
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    },
+                    "412": {
+                        "description": "subscriptionPatternMaxLength must be 0 or more"
+                    }
+                },
+                "summary": "Set max subscription pattern length for a namespace.",
                 "tags": [
                     "namespaces"
                 ]

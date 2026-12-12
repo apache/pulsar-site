@@ -1292,7 +1292,7 @@ When [current usage < average usage - threshold], the broker with the highest lo
 **Category**: Load Balancer
 
 ### maxUnloadBundleNumPerShedding
-For each uniform balanced unload, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
+In each shedding round of UniformLoadShedder or AvgShedder, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
 
 **Type**: `int`
 
