@@ -6216,6 +6216,7 @@
         },
         "/admin/v2/brokers/version": {
             "get": {
+                "description": "This operation requires Pulsar super-user privileges or the GET_VERSION broker operation.",
                 "operationId": "version",
                 "responses": {
                     "200": {
@@ -6227,6 +6228,9 @@
                             }
                         },
                         "description": "The Pulsar version"
+                    },
+                    "401": {
+                        "description": "Not authenticated, or not authorized for GET_VERSION"
                     },
                     "500": {
                         "description": "Internal server error"
