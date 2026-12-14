@@ -323,6 +323,8 @@ tlsCiphers=TLS_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 * `tlsProtocols` specifies the enabled protocol versions. An unset value enables TLS 1.3 and TLS 1.2 with the built-in factory.
 * `tlsCiphers` specifies cipher suites. When unset, the provider's defaults apply. The example includes a TLS 1.3 suite and a TLS 1.2 suite for RSA server certificates; check support in your chosen provider.
 
+To protect traffic against future quantum attacks ("harvest now, decrypt later"), see [Post-quantum TLS key exchange](security-post-quantum.md).
+
 For JDK provider behavior and supported algorithms, see the [JSSE reference guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html).
 
 ### Step 3: Configure proxies
