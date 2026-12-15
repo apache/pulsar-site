@@ -46,9 +46,7 @@ Setting `tlsProvider=JDK`, or setting `jsseProvider` (which selects the JDK engi
 
 ## Java client
 
-The shaded `pulsar-client` jar bundles a relocated native BoringSSL, so the Java client negotiates `X25519MLKEM768` by default regardless of the JDK (tested with JDK 21 and 25), with no configuration. This applies to the binary protocol connections to the broker and the proxy.
-
-The client falls back to the JDK's TLS when you set `sslProvider` to `JDK`, use a JSSE provider, or when the native library cannot be loaded for your platform. In that case post-quantum protection depends on the JDK, as in the table above. For example, with Temurin 25.0.5 it works, and with JDK 21 the client falls back to classical key exchange.
+The Java client negotiates `X25519MLKEM768` by default regardless of the JDK (tested with JDK 21 and 25), with no configuration, because it uses Netty's native BoringSSL engine. This applies to the binary protocol connections to the broker and the proxy. Both [client dependencies](pathname:///docs/client-libraries/java-setup) include the engine: the unshaded `pulsar-client-v5-all` resolves `io.netty:netty-tcnative-boringssl-static` (with its platform libraries) transitively, and `pulsar-client-v5-shaded` bundles a relocated copy.
 
 ```java
 // Default: the native engine is used and offers X25519MLKEM768.
@@ -58,7 +56,7 @@ PulsarClient client = PulsarClient.builder()
         .build();
 ```
 
-If you depend on the unshaded `org.apache.pulsar:pulsar-client-original`, make sure `io.netty:netty-tcnative-boringssl-static` (with the classifier for your platform) is on the classpath, otherwise the client uses the JDK's TLS.
+The client falls back to the JDK's TLS when you set `sslProvider` to `JDK`, use a JSSE provider, when the native library cannot be loaded for your platform, or when your build excludes `netty-tcnative-boringssl-static` from the dependency graph. In that case post-quantum protection depends on the JDK, as in the table above. For example, with Temurin 25.0.5 it works, and with JDK 21 the client falls back to classical key exchange. Check the resolved dependency graph if you slim down the client's dependencies.
 
 ## Other clients
 
