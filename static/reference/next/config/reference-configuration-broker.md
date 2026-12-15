@@ -1678,7 +1678,7 @@ control the number of replicas for storing the package
 **Category**: Packages Management
 
 ### activeConsumerFailoverConsistentHashing
-Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type.For non-partitioned topics, consistent hashing is used by default.
+Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type. Supporting Java clients generate an internal instance id to keep same-name partitioned Failover consumers ordered in both modulo and consistent-hashing modes. Other clients should use distinct consumer names. For non-partitioned topics, consistent hashing is used by default.
 
 **Type**: `boolean`
 
@@ -3683,6 +3683,17 @@ Max size in bytes of entries to read from bookkeeper. By default it is 5MB.
 
 **Category**: Server
 
+### dispatcherMaxReplayPriorityDurationInMillis
+The maximum duration, in milliseconds, for which replay reads (redeliveries and due delayed messages) retain priority over normal reads. When this duration elapses while entries are waiting to be read, the dispatcher yields one scheduling round to a normal read and restarts the timer. Replays stay queued and get priority again afterwards, so a redelivery storm cannot starve fresh entries. 0 (default) disables the bound and preserves strict replay priority. Set a positive value, for example 100, where a redelivery storm can starve fresh entries.
+
+**Type**: `int`
+
+**Default**: `0`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### dispatcherMaxRoundRobinBatchSize
 Max number of entries to dispatch for a shared subscription. By default it is 20 entries.
 
@@ -3915,6 +3926,17 @@ Capacity for thread pool queue in the HTTP server Default is set to 8192.
 **Type**: `int`
 
 **Default**: `8192`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
+### inProgressRequestFrameMemoryLimitEnabled
+Plaintext request allocator memory accounting. TRACKING samples pinned and reserved bytes. ENABLED also pauses socket reads under global memory pressure when maxMessagePublishBufferSizeInMB is positive and at most 60% of Netty's direct memory limit. Changing mode requires a broker restart.
+
+**Type**: `org.apache.pulsar.broker.ServiceConfiguration.RequestFrameMemoryMode`
+
+**Default**: `DISABLED`
 
 **Dynamic**: `false`
 

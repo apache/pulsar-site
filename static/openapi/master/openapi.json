@@ -20988,7 +20988,7 @@
                 ]
             },
             "post": {
-                "description": "It increments the partitions of an existing partitioned topic.",
+                "description": "A larger count expands the topic. The current count repairs missing partitions and copies missing durable subscriptions from partition 0.",
                 "operationId": "updatePartitionedTopic_1",
                 "parameters": [
                     {
@@ -21072,17 +21072,20 @@
                     "404": {
                         "description": "Topic does not exist"
                     },
+                    "409": {
+                        "description": "The topic is unpartitioned, validation observes a deletion marker, unexpected partitions exist with force disabled, a repair observes a lower count, or rechecking a deletion marker detects a conflicting count change."
+                    },
                     "412": {
                         "description": "Partitioned topic name is invalid"
                     },
                     "422": {
-                        "description": "The number of partitions should be more than 0 and less than or equal to maxNumPartitionsPerPartitionedTopic and number of new partitions must be greater than existing number of partitions"
+                        "description": "The requested count must be at least the current count and within the maxNumPartitionsPerPartitionedTopic limit when enabled. A replicated update requires the local cluster to be in the replication cluster list."
                     },
                     "500": {
                         "description": "Internal server error"
                     }
                 },
-                "summary": "Increment partitions of an existing partitioned topic.",
+                "summary": "Update the partition count of an existing partitioned topic.",
                 "tags": [
                     "non-persistent topic"
                 ]
@@ -32703,7 +32706,7 @@
                 ]
             },
             "post": {
-                "description": "It increments the partitions of an existing partitioned topic.",
+                "description": "A larger count expands the topic. The current count repairs missing partitions and copies missing durable subscriptions from partition 0.",
                 "operationId": "updatePartitionedTopic",
                 "parameters": [
                     {
@@ -32787,17 +32790,20 @@
                     "404": {
                         "description": "Topic does not exist"
                     },
+                    "409": {
+                        "description": "The topic is unpartitioned, validation observes a deletion marker, unexpected partitions exist with force disabled, a repair observes a lower count, or rechecking a deletion marker detects a conflicting count change."
+                    },
                     "412": {
                         "description": "Partitioned topic name is invalid"
                     },
                     "422": {
-                        "description": "The number of partitions should be more than 0 and less than or equal to maxNumPartitionsPerPartitionedTopic and number of new partitions must be greater than existing number of partitions"
+                        "description": "The requested count must be at least the current count and within the maxNumPartitionsPerPartitionedTopic limit when enabled. A replicated update requires the local cluster to be in the replication cluster list."
                     },
                     "500": {
                         "description": "Internal server error"
                     }
                 },
-                "summary": "Increment partitions of an existing partitioned topic.",
+                "summary": "Update the partition count of an existing partitioned topic.",
                 "tags": [
                     "persistent topic"
                 ]
@@ -40139,6 +40145,9 @@
                     "412": {
                         "description": "Failed to find the ownership for the topic"
                     },
+                    "422": {
+                        "description": "Invalid schema data"
+                    },
                     "500": {
                         "description": "Internal Server Error"
                     }
@@ -40526,6 +40535,9 @@
                     },
                     "307": {
                         "description": "Current broker doesn't serve the namespace of this topic"
+                    },
+                    "400": {
+                        "description": "The schema version is not a number"
                     },
                     "401": {
                         "description": "Client is not authorized or Don't have admin permission"
