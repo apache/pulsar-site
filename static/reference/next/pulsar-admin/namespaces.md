@@ -2258,8 +2258,8 @@ $ pulsar-admin namespaces set-offload-policies options
 | `[--aws-secret, -s]` | AWS Credential Secret to use when using driver S3 or aws-s3|null|
 | `[--s3-role, -ro]` | S3 Role used for STSAssumeRoleSessionCredentialsProvider|null|
 | `[--s3-role-session-name, -rsn]` | S3 role session name used for STSAssumeRoleSessionCredentialsProvider|null|
-| `[--maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), default is 64MBs3 and google-cloud-storage requires this parameter|67108864|
-| `[--readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), default is 1MB|1048576|
+| `[--maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), if not set, the broker's default for the driver is used|null|
+| `[--readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), if not set, the broker's default for the driver is used|null|
 | `[--offloadAfterElapsed, -oae]` | Delay time in Millis for deleting the bookkeeper ledger after offload (or seconds,minutes,hours,days,weeks eg: 10s, 100m, 3h, 2d, 5w).|null|
 | `[--offloadAfterThreshold, -oat]` | Offload after threshold size (eg: 1M, 5M)|null|
 | `[--offloadAfterThresholdInSeconds, -oats]` | Offload after threshold seconds (or minutes,hours,days,weeks eg: 100m, 3h, 2d, 5w).|null|

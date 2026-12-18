@@ -2495,6 +2495,17 @@ Grace period (seconds) the controller leader waits for a disconnected scalable-t
 
 **Category**: Policies
 
+### scalableTopicDrainPollIntervalSeconds
+Initial and maximum intervals in seconds for polling sealed segments for a stream subscription. Specify two comma-separated positive 32-bit integers, initial <= maximum, for example 1,30. Shorter intervals can assign children sooner after their ancestors drain, but increase backlog queries from the controller to the segment owners. Jitter applies to both intervals. Requires a broker restart.
+
+**Type**: `java.util.Optional`
+
+**Default**: `Optional[2,900]`
+
+**Dynamic**: `false`
+
+**Category**: Policies
+
 ### scalableTopicEntryBucketBudget
 Total entry-bucket budget per scalable topic. Entry-buckets are the unit of key-shared consumption parallelism within a segment, so this budget is how many consumers can share a single segment's keys. It is distributed across the topic's segments (each gets floor(budget / segmentCount), at least 1): a single-segment topic starts with the whole budget, and as the topic splits into more segments each segment settles toward 1 bucket (full batching).
 
