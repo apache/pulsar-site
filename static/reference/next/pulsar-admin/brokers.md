@@ -9,6 +9,28 @@ $ pulsar-admin brokers subcommand
 
 
 
+## start-publish-trace
+
+Temporarily trace successful publish receipts
+
+**Command:**
+
+```shell
+$ pulsar-admin brokers start-publish-trace options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--sample-rate]` | Sampling probability (0 through 1)|0.0|
+| `[--min-duration-ms]` | Nonnegative inclusive latency threshold in ms|0|
+| `[--period]` | Positive integer with a unit, for example 30s or 10m|null|
+| `[--broker]` | Advertised broker ID|null|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
 ## list
 
 List active brokers of the cluster
