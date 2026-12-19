@@ -107,6 +107,42 @@ Setting either look-ahead limit to `0` disables that component of the calculatio
 
 Individual acknowledgment tracking uses the bitmap implementation. `managedLedgerPersistIndividualAckAsLongArray` (default **`true`**) selects the persisted acknowledgment format; the default stores the bitmap as an array of long values. See the [upgrade guide](administration-upgrade.md) for compatibility changes to acknowledgment persistence settings.
 
+A cursor with individual acknowledgements also has to remember which messages are still unacknowledged, because the mark-delete position can only advance once every earlier message has been acknowledged.
+That state is the set of acknowledgement holes, or unacked ranges, and it is persisted as part of the cursor metadata rather than per acknowledgement.
+
+The number of ranges kept per cursor is bounded by `managedLedgerMaxUnackedRangesToPersist`, which defaults to **`200000`** in the current `conf/broker.conf`; 4.0.x ships `10000`, so check the value in your release.
+The bound exists because the cursor metadata is written to the metadata store, and an unbounded range set makes every persist larger and slower.
+
+When a cursor needs more ranges than the limit allows, the persist keeps at most `managedLedgerMaxUnackedRangesToPersist` of them and drops the rest from the persisted cursor info.
+The in-memory set is untouched, so nothing changes until the cursor is loaded again: after a broker restart, or after the topic is unloaded and reloaded, only the persisted ranges come back, and the acknowledged messages that did not fit are delivered to the subscription again.
+The limit therefore does not lose messages or corrupt the cursor, but exceeding it weakens at-least-once delivery: a consumer can receive messages that it has already acknowledged.
+
+Two signals report truncation, and they count different things.
+The broker logs a WARN on the first persist that truncates state and re-arms it once the range count drops back below the limit, so a cursor that stays above the limit produces one WARN, not one per persist.
+The counter `pulsar.broker.managed_ledger.cursor.persist.unacked_ranges.truncated` increments on every persist that truncates state, so it keeps rising while the cursor stays above the limit.
+Both carry the `pulsar.namespace`, `pulsar.managed_ledger.name` and `pulsar.managed_ledger.cursor.name` attributes; see [OpenTelemetry metrics](reference-metrics-opentelemetry.md).
+
+Partially acknowledged batch messages are bounded separately.
+With `acknowledgmentAtBatchIndexLevelEnabled=true`, the deleted indexes inside batch messages are persisted up to `managedLedgerMaxBatchDeletedIndexToPersist` (`200000` by default), with the matching WARN and the counter `pulsar.broker.managed_ledger.cursor.persist.batch_deleted_indexes.truncated`.
+
+The range count grows with acknowledgement disorder, not with the message rate.
+It grows fastest for:
+
+- **Shared and Key_Shared subscriptions that use individual acknowledgements.** Several consumers acknowledge interleaved messages, so the acknowledged set is fragmented by construction.
+- **Consumers that acknowledge out of order**, for example on a thread pool that completes messages in a different order than they arrived.
+- **A slow consumer behind a large backlog.** One lagging consumer holds a long unacknowledged span while the others move on, leaving many small holes.
+- **Delayed message delivery combined with individual acknowledgements**, where scheduled messages interleave with ordinary acknowledgements.
+
+A cursor that acknowledges cumulatively keeps a single range and does not approach the limit.
+
+Fix the acknowledgement pattern before raising the limit:
+
+1. **Reduce fragmentation on the consumer side.** Prefer cumulative acknowledgement where the processing model allows it. For Shared subscriptions, keep consumer progress even, because skew turns a clean prefix into a fragmented set; larger receive queues with larger batches usually keep consumers closer together than many small batches.
+2. **Raise the limit only after step 1.** Every extra range enlarges the cursor metadata written to the metadata store. Raise it in steps and watch metadata write latency and size, not only the counter.
+3. **Check the format settings while you are there.** `managedLedgerPersistIndividualAckAsLongArray=true` (the default) stores the ack state as a long array, and `managedCursorInfoCompressionType=LZ4` shrinks each persist; LZ4 is not the default in every release, so check the value before you rely on it.
+
+An operator who sees the WARN should assume that the next broker restart or topic unload would replay already acknowledged messages, and act before that reload rather than after it.
+
 ## Cache retention and allocation
 
 `managedLedgerCacheSizeMB` controls the logical size of the shared entry cache. Its default is **20% of JVM direct memory**, expressed in MB, with a minimum of **64 MB**. It does not cap all direct memory or the process's resident memory. Allocators, network buffers, outstanding reads, and other broker state consume additional memory.
