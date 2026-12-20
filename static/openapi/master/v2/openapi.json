@@ -18666,6 +18666,15 @@
                         }
                     },
                     {
+                        "description": "Return the effective limit, including namespace and broker defaults.",
+                        "in": "query",
+                        "name": "applied",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "description": "Whether leader broker redirected this call to this broker. For internal use.",
                         "in": "query",
                         "name": "authoritative",
@@ -18686,6 +18695,9 @@
                             }
                         },
                         "description": "Get max consumers per subscription configuration for specified topic."
+                    },
+                    "204": {
+                        "description": "No topic override is configured and applied is false"
                     },
                     "403": {
                         "description": "Don't have admin permission"
@@ -30387,6 +30399,15 @@
                         }
                     },
                     {
+                        "description": "Return the effective limit, including namespace and broker defaults.",
+                        "in": "query",
+                        "name": "applied",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "description": "Whether leader broker redirected this call to this broker. For internal use.",
                         "in": "query",
                         "name": "authoritative",
@@ -30407,6 +30428,9 @@
                             }
                         },
                         "description": "Get max consumers per subscription configuration for specified topic."
+                    },
+                    "204": {
+                        "description": "No topic override is configured and applied is false"
                     },
                     "403": {
                         "description": "Don't have admin permission"
