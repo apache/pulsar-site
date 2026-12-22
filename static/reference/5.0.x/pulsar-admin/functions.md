@@ -38,7 +38,7 @@ $ pulsar-admin functions localrun options
 | `[-o, --output]` | The output topic of a Pulsar Function (If none is specified, no output is written)|null|Java, Python, Go|
 | `[--producer-config]` | The custom producer configuration (as a JSON string)|null|Java|
 | `[--log-topic]` | The topic to which the logs of a Pulsar Function are produced|null|Java, Python, Go|
-| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function||Java|
+| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function|null|Java|
 | `[--custom-serde-inputs]` | The map of input topics to SerDe class names (as a JSON string)|null|Java, Python|
 | `[--custom-schema-inputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java, Python|
 | `[--custom-schema-outputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java|
@@ -52,7 +52,7 @@ $ pulsar-admin functions localrun options
 | `[--retain-ordering]` | Function consumes and processes messages in order|null|Java, Python, Go|
 | `[--retain-key-ordering]` | Function consumes and processes messages in key order|null|Java, Python, Go|
 | `[--batch-builder]` | BatcherBuilder provides two types of batch construction methods, DEFAULT and KEY_BASED. The default value is: DEFAULT|null||
-| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|true|Java|
+| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|null|Java|
 | `[--subs-name]` | Pulsar source subscription name if user wants a specific subscription-name for input-topic consumer|null|Java, Python, Go|
 | `[--subs-position]` | Pulsar source subscription position if user wants to consume messages from the specified location|null|Java|
 | `[--skip-to-latest]` | Whether or not the consumer skip to latest message upon function instance restart|null||
@@ -121,7 +121,7 @@ $ pulsar-admin functions create options
 | `[-o, --output]` | The output topic of a Pulsar Function (If none is specified, no output is written)|null|Java, Python, Go|
 | `[--producer-config]` | The custom producer configuration (as a JSON string)|null|Java|
 | `[--log-topic]` | The topic to which the logs of a Pulsar Function are produced|null|Java, Python, Go|
-| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function||Java|
+| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function|null|Java|
 | `[--custom-serde-inputs]` | The map of input topics to SerDe class names (as a JSON string)|null|Java, Python|
 | `[--custom-schema-inputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java, Python|
 | `[--custom-schema-outputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java|
@@ -135,7 +135,7 @@ $ pulsar-admin functions create options
 | `[--retain-ordering]` | Function consumes and processes messages in order|null|Java, Python, Go|
 | `[--retain-key-ordering]` | Function consumes and processes messages in key order|null|Java, Python, Go|
 | `[--batch-builder]` | BatcherBuilder provides two types of batch construction methods, DEFAULT and KEY_BASED. The default value is: DEFAULT|null||
-| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|true|Java|
+| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|null|Java|
 | `[--subs-name]` | Pulsar source subscription name if user wants a specific subscription-name for input-topic consumer|null|Java, Python, Go|
 | `[--subs-position]` | Pulsar source subscription position if user wants to consume messages from the specified location|null|Java|
 | `[--skip-to-latest]` | Whether or not the consumer skip to latest message upon function instance restart|null||
@@ -212,7 +212,7 @@ $ pulsar-admin functions update options
 | `[-o, --output]` | The output topic of a Pulsar Function (If none is specified, no output is written)|null|Java, Python, Go|
 | `[--producer-config]` | The custom producer configuration (as a JSON string)|null|Java|
 | `[--log-topic]` | The topic to which the logs of a Pulsar Function are produced|null|Java, Python, Go|
-| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function||Java|
+| `[-st, --schema-type]` | The builtin schema type or custom schema class name to be used for messages output by the function|null|Java|
 | `[--custom-serde-inputs]` | The map of input topics to SerDe class names (as a JSON string)|null|Java, Python|
 | `[--custom-schema-inputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java, Python|
 | `[--custom-schema-outputs]` | The map of input topics to Schema properties (as a JSON string)|null|Java|
@@ -226,7 +226,7 @@ $ pulsar-admin functions update options
 | `[--retain-ordering]` | Function consumes and processes messages in order|null|Java, Python, Go|
 | `[--retain-key-ordering]` | Function consumes and processes messages in key order|null|Java, Python, Go|
 | `[--batch-builder]` | BatcherBuilder provides two types of batch construction methods, DEFAULT and KEY_BASED. The default value is: DEFAULT|null||
-| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|true|Java|
+| `[--forward-source-message-property]` | Forwarding input message's properties to output topic when processing (use false to disable it)|null|Java|
 | `[--subs-name]` | Pulsar source subscription name if user wants a specific subscription-name for input-topic consumer|null|Java, Python, Go|
 | `[--subs-position]` | Pulsar source subscription position if user wants to consume messages from the specified location|null|Java|
 | `[--skip-to-latest]` | Whether or not the consumer skip to latest message upon function instance restart|null||

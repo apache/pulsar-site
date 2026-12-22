@@ -1292,7 +1292,7 @@ When [current usage < average usage - threshold], the broker with the highest lo
 **Category**: Load Balancer
 
 ### maxUnloadBundleNumPerShedding
-For each uniform balanced unload, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
+In each shedding round of UniformLoadShedder or AvgShedder, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
 
 **Type**: `int`
 
@@ -1678,7 +1678,7 @@ control the number of replicas for storing the package
 **Category**: Packages Management
 
 ### activeConsumerFailoverConsistentHashing
-Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type.For non-partitioned topics, consistent hashing is used by default.
+Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type. Supporting Java clients generate an internal instance id to keep same-name partitioned Failover consumers ordered in both modulo and consistent-hashing modes. Other clients should use distinct consumer names. For non-partitioned topics, consistent hashing is used by default.
 
 **Type**: `boolean`
 
@@ -2159,7 +2159,7 @@ Enables evaluating subscription pattern on broker side. Note: This config no lon
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2170,7 +2170,7 @@ Enables watching topic add/remove events on broker side for subscription pattern
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2490,6 +2490,17 @@ Grace period (seconds) the controller leader waits for a disconnected scalable-t
 **Type**: `int`
 
 **Default**: `60`
+
+**Dynamic**: `false`
+
+**Category**: Policies
+
+### scalableTopicDrainPollIntervalSeconds
+Initial and maximum intervals in seconds for polling sealed segments for a stream subscription. Specify two comma-separated positive 32-bit integers, initial <= maximum, for example 1,30. Shorter intervals can assign children sooner after their ancestors drain, but increase backlog queries from the controller to the segment owners. Jitter applies to both intervals. Requires a broker restart.
+
+**Type**: `java.util.Optional`
+
+**Default**: `Optional[2,900]`
 
 **Dynamic**: `false`
 
@@ -2834,7 +2845,7 @@ Max length of subscription pattern
 
 **Default**: `50`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2866,17 +2877,6 @@ Max capacity of the topic name cache. -1 means unlimited cache; 0 means broker w
 **Type**: `int`
 
 **Default**: `100000`
-
-**Dynamic**: `true`
-
-**Category**: Policies
-
-### topicPublisherThrottlingTickTimeMillis
-Tick time to schedule task that checks topic publish rate limiting across all topics  Reducing to lower value can give more accuracy while throttling publish but it uses more CPU to perform frequent check. (Disable publish throttling with value 0)
-
-**Type**: `int`
-
-**Default**: `10`
 
 **Dynamic**: `true`
 
@@ -3339,17 +3339,6 @@ Max Rate(in 1 seconds) of Message allowed to publish for a broker when broker pu
 
 **Category**: Server
 
-### brokerPublisherThrottlingTickTimeMillis
-Tick time to schedule task that checks broker publish rate limiting across all topics  Reducing to lower value can give more accuracy while throttling publish but it uses more CPU to perform frequent check. (Disable publish throttling with value 0)
-
-**Type**: `int`
-
-**Default**: `50`
-
-**Dynamic**: `true`
-
-**Category**: Server
-
 ### brokerServiceCompactionMonitorIntervalInSeconds
 Interval between checks to see if topics with compaction policies need to be compacted
 
@@ -3505,6 +3494,17 @@ Timeout for connection liveness check used to check liveness of possible consume
 
 **Category**: Server
 
+### delayedDeliveryAssumeOrderedDeliveryTimes
+Allow the in-memory delayed delivery tracker to pause cursor reads after detecting ordered delivery times in a lookahead window. Default is false. Enable only when applications guarantee non-decreasing delivery times for all messages on the broker, including future publications. An immediate message must not follow a message scheduled in the future. The broker cannot verify the delivery times of unread messages. When disabled, the broker scans and tracks the delayed backlog, which can increase memory and read I/O. Enabling this option restores the legacy fixed-delay read-pause behavior. Requires a broker restart.
+
+**Type**: `boolean`
+
+**Default**: `false`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### delayedDeliveryEnabled
 Whether to enable the delayed delivery for messages.
 
@@ -3517,7 +3517,7 @@ Whether to enable the delayed delivery for messages.
 **Category**: Server
 
 ### delayedDeliveryFixedDelayDetectionLookahead
-Size of the lookahead window to use when detecting if all the messages in the topic have a fixed delay for InMemoryDelayedDeliveryTracker (the default DelayedDeliverTracker). Default is 50,000. Setting the lookahead window to 0 will disable the logic to handle fixed delays in messages in a different way.
+Size of the lookahead window to use when detecting if all the messages in the topic have a fixed delay for InMemoryDelayedDeliveryTracker (the default DelayedDeliverTracker). Default is 50,000. Setting the lookahead window to 0 will disable the logic to handle fixed delays in messages in a different way. A positive value only enables read pauses when delayedDeliveryAssumeOrderedDeliveryTimes is true.
 
 **Type**: `long`
 
@@ -3694,6 +3694,17 @@ Max size in bytes of entries to read from bookkeeper. By default it is 5MB.
 
 **Category**: Server
 
+### dispatcherMaxReplayPriorityDurationInMillis
+The maximum duration, in milliseconds, for which replay reads (redeliveries and due delayed messages) retain priority over normal reads. When this duration elapses while entries are waiting to be read, the dispatcher yields one scheduling round to a normal read and restarts the timer. Replays stay queued and get priority again afterwards, so a redelivery storm cannot starve fresh entries. 0 (default) disables the bound and preserves strict replay priority. Set a positive value, for example 100, where a redelivery storm can starve fresh entries.
+
+**Type**: `int`
+
+**Default**: `0`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### dispatcherMaxRoundRobinBatchSize
 Max number of entries to dispatch for a shared subscription. By default it is 20 entries.
 
@@ -3751,17 +3762,6 @@ The read failure backoff max time in milliseconds. By default it is 60s.
 
 ### enableBusyWait
 Option to enable busy-wait settings. Default is false. WARNING: This option will enable spin-waiting on executors and IO threads in order to reduce latency during context switches. The spinning will consume 100% CPU even when the broker is not doing any work. It is recommended to reduce the number of IO threads and BK client threads to only have few CPU cores busy.
-
-**Type**: `boolean`
-
-**Default**: `false`
-
-**Dynamic**: `false`
-
-**Category**: Server
-
-### enableNamespaceIsolationUpdateOnTime
-This config never takes effect and will be removed in the next release
 
 **Type**: `boolean`
 
@@ -3942,6 +3942,17 @@ Capacity for thread pool queue in the HTTP server Default is set to 8192.
 
 **Category**: Server
 
+### inProgressRequestFrameMemoryLimitEnabled
+Plaintext request allocator memory accounting. TRACKING samples pinned and reserved bytes. ENABLED also pauses socket reads under global memory pressure when maxMessagePublishBufferSizeInMB is positive and at most 60% of Netty's direct memory limit. Changing mode requires a broker restart.
+
+**Type**: `org.apache.pulsar.broker.ServiceConfiguration.RequestFrameMemoryMode`
+
+**Default**: `DISABLED`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### internalListenerName
 Name of the listener used for cluster-internal broker-to-broker communication (lookup redirects, admin forwarding to owner or leader broker). Defaults to `internal`.
  When set (the default), the internal listener is auto-configured from `advertisedAddress` plus the *Port properties. The internal listener must advertise addresses reachable from other brokers in the same cluster; avoid overriding its URLs in `advertisedListeners` to point at an external load balancer because that would route cluster-internal traffic outside the cluster. For external clients, declare a separate non-internal listener in `advertisedListeners` instead. The default name `internal` also keeps the port-derived internal listener distinct from any user-declared listener names.
@@ -4106,6 +4117,17 @@ Max size of messages.
 **Type**: `int`
 
 **Default**: `5242880`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
+### maxMessageUncompressedSize
+Max uncompressed size of a message payload that the broker decompresses, for example when returning messages through the admin API or when compacting a topic. A compressed message whose uncompressed size is larger is rejected. The limit is never lower than maxMessageSize: a lower value is raised to it, so a message the broker accepts is not rejected because of this setting. Setting this to 0 or a negative value disables the limit.
+
+**Type**: `int`
+
+**Default**: `268435456`
 
 **Dynamic**: `false`
 
@@ -4316,7 +4338,7 @@ Maximum delay to impose on batching grouping
 **Category**: Server
 
 ### metadataStoreBatchingMaxOperations
-Maximum number of operations to include in a singular batch
+Maximum number of operations to include in a singular batch. With ZooKeeper 3.9.7 or later, a read batch larger than the multiRead.maxOps setting of the ZooKeeper server, which is 1000 by default, is rejected, and the broker splits and retries it. To avoid these extra requests, raise that setting first when raising this value.
 
 **Type**: `int`
 
@@ -4425,17 +4447,6 @@ Number of threads to use for Netty Acceptor. Default is set to `1`
 **Type**: `int`
 
 **Default**: `1`
-
-**Dynamic**: `false`
-
-**Category**: Server
-
-### numCacheExecutorThreadPoolSize
-Number of thread pool size to use for pulsar zookeeper callback service.The cache executor thread pool is used for restarting global zookeeper session. Default is 10
-
-**Type**: `int`
-
-**Default**: `10`
 
 **Dynamic**: `false`
 
@@ -4563,7 +4574,7 @@ The position that replication task start at, it can be set to earliest or latest
 **Category**: Server
 
 ### retentionCheckIntervalInSeconds
-Check between intervals to see if consumed ledgers need to be trimmed
+Minimum time in seconds between round starts for consumed ledger trimming and cursor ledger rollover checks. The broker submits checks for at most one persistent topic every 20 ms, so a round can take longer than this interval. Set to 0 or a negative value to disable periodic checks.
 
 **Type**: `int`
 
@@ -4574,7 +4585,7 @@ Check between intervals to see if consumed ledgers need to be trimmed
 **Category**: Server
 
 ### skipBrokerShutdownOnOOM
-Flag to skip broker shutdown when broker handles Out of memory error
+Flag to skip broker shutdown when broker handles Out of memory error. The flag does not stop the JVM exit of -Dpulsar.allocator.exit_on_oom=true, which bin/pulsar sets. To keep the broker running after such an error, also add -Dpulsar.allocator.exit_on_oom=false to PULSAR_EXTRA_OPTS.
 
 **Type**: `boolean`
 
@@ -4597,35 +4608,6 @@ Path for the file used to determine the rotation status for the broker when resp
 
 ### strictBookieAffinityEnabled
 Enable or disable strict bookie affinity.
-
-**Type**: `boolean`
-
-**Default**: `false`
-
-**Dynamic**: `false`
-
-**Category**: Server
-
-### strictTopicNameEnabled
-# Enable strict topic name check. Which includes two parts as follows:
-# 1. Mark `-partition-` as a keyword.
-# E.g.
-    Create a non-partitioned topic.
-      No corresponding partitioned topic
-       - persistent://public/default/local-name (passed)
-       - persistent://public/default/local-name-partition-z (rejected by keyword)
-       - persistent://public/default/local-name-partition-0 (rejected by keyword)
-      Has corresponding partitioned topic, partitions=2 and topic partition name is persistent://public/default/local-name
-       - persistent://public/default/local-name-partition-0 (passed, Because it is the partition topic's sub-partition)
-       - persistent://public/default/local-name-partition-z (rejected by keyword)
-       - persistent://public/default/local-name-partition-4 (rejected, Because it exceeds the number of maximum partitions)
-    Create a partitioned topic(topic metadata)
-       - persistent://public/default/local-name (passed)
-       - persistent://public/default/local-name-partition-z (rejected by keyword)
-       - persistent://public/default/local-name-partition-0 (rejected by keyword)
-# 2. Allowed alphanumeric (a-zA-Z_0-9) and these special chars -=:. for topic name.
-# NOTE: This flag will be removed in some major releases in the future.
-
 
 **Type**: `boolean`
 
@@ -4714,7 +4696,7 @@ Number of worker threads to serve topic ordered executor
 **Category**: Server
 
 ### topicPoliciesCacheInitTimeoutSeconds
-Amount of seconds to timeout initializing the topic policies cache of a namespace (reading the namespace's __change_events system topic to the end). Topic loading waits for this initialization, so if the system-topic reader gets stuck (for example after __change_events is unloaded and the reconnected reader stops making progress), this bounds the wait: the broker fails the initialization, closes the stuck reader and clears the cached state so that loading the namespace's topics can be retried with a fresh reader instead of hanging until the broker is restarted. Set to 0 or a negative value to disable the timeout (not recommended).
+Amount of seconds to timeout initializing the topic policies cache of a namespace (reading the namespace's __change_events system topic to the end). Topic loading waits for this initialization, so if the system-topic reader gets stuck (for example after __change_events is unloaded and the reconnected reader stops making progress), this bounds the wait: the broker fails the initialization, closes the stuck reader and clears the cached state so that loading the namespace's topics can be retried with a fresh reader instead of hanging until the broker is restarted. The same timeout bounds how long a topic policy update, or a topic deletion that deletes the topic's policies, waits for the reader to read its event back: when it expires, the operation fails and the broker replaces the stalled reader. The event that the operation wrote is not rolled back; it takes effect once the replacement reader has read it. Set to 0 or a negative value to disable the timeout (not recommended).
 
 **Type**: `long`
 
@@ -4744,7 +4726,7 @@ The class name of the topic policies service. There are 2 built-in implementatio
 **Category**: Server
 
 ### topicPolicyListenerReplayEnabled
-When enabled, all registered topic-policy listeners in a namespace are re-notified with the current topic policies after the namespace's topic-policy cache finishes its initial load. Topics load and apply their own policies when they are loaded, so this broadcast is normally redundant; it is only needed for custom plugins that register TopicPolicyListeners and depend on it for backwards compatibility. Disabled by default.
+When enabled, all registered topic-policy listeners in a namespace are re-notified with the current topic policies after the namespace's topic-policy cache finishes its initial load. Topics load and apply their own policies when they are loaded, so this broadcast is normally redundant; it is only needed for custom plugins that register TopicPolicyListeners and depend on it for backwards compatibility. Disabled by default. Whatever this setting says, the listeners of a namespace are re-notified once when the broker, while it serves the namespace, has closed the namespace's __change_events reader and reads the topic again with a new one, for example after the reader stopped delivering (see topicPoliciesCacheInitTimeoutSeconds), because the topics that are already loaded missed the events that no reader delivered.
 
 **Type**: `boolean`
 
@@ -4765,7 +4747,7 @@ Bad or malicious regex patterns requiring extensive backtracing could cause high
 
 **Default**: `RE2J_WITH_JDK_FALLBACK`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Server
 
@@ -5429,6 +5411,17 @@ Driver to use to offload old data to long term storage
 
 **Category**: Storage (Ledger Offloading)
 
+### managedLedgerOffloadFlowPermitsPerSecond
+The number of bytes permitted per second to read from bookies for offloading on this broker. A non-positive value disables offload read throttling.
+
+**Type**: `long`
+
+**Default**: `-1`
+
+**Dynamic**: `false`
+
+**Category**: Storage (Ledger Offloading)
+
 ### managedLedgerOffloadMaxThreads
 Maximum number of thread pool threads for ledger offloading
 
@@ -5457,6 +5450,17 @@ Maximum number of thread pool threads for offloaded ledger reading
 **Type**: `int`
 
 **Default**: `2`
+
+**Dynamic**: `false`
+
+**Category**: Storage (Ledger Offloading)
+
+### managedLedgerOffloadStorageCheckTimeoutSeconds
+Timeout in seconds for the asynchronous offload storage check at broker startup. Supported drivers check access by writing and deleting a temporary object. Failures are logged without failing startup. Set to 0 to disable the check.
+
+**Type**: `int`
+
+**Default**: `30`
 
 **Dynamic**: `false`
 
@@ -5672,13 +5676,13 @@ a client or from a bookie, such as a receive buffer or one that the TLS handler 
 allocated, and it can be much larger than the entry. The cache size limit counts only
 the entry's own size, so size-based eviction doesn't bound that memory, and
 managedLedgerCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes extends how long it
-stays allocated.
+stays allocated. Dynamic updates apply to subsequent cache insertions; existing cached entries keep their original buffers and are not cleared.
 
 **Type**: `boolean`
 
 **Default**: `false`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Storage (Managed Ledger)
 
@@ -6462,6 +6466,21 @@ Example:- [TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256]
 
 **Category**: TLS
 
+### tlsClientAuthMode
+Whether the TLS listeners ask connecting clients for a certificate (TLS client authentication): NONE does not request one, OPTIONAL requests one and accepts a connection without it (a presented certificate must be trusted), REQUIRE requires a trusted certificate.
+
+When unset, it is REQUIRE if the deprecated tlsRequireTrustedClientCertOnConnect is true, OPTIONAL if authentication is enabled with AuthenticationProviderTls among the authenticationProviders, and NONE otherwise. A custom authentication provider that reads the client certificate needs OPTIONAL or REQUIRE. Setting NONE while AuthenticationProviderTls is enabled is a configuration error.
+
+Requesting a certificate sends every client the names of all CAs in tlsTrustCertsFilePath or tlsTrustStore, or of the JVM default trust store when neither is set. With a large trust store, the TLS 1.3 handshake then spans several TLS records, which some clients fail to handle, so the trust store should hold only the CAs that issue client certificates.
+
+**Type**: `org.apache.pulsar.common.tls.TlsClientAuthMode`
+
+**Default**: `null`
+
+**Dynamic**: `false`
+
+**Category**: TLS
+
 ### tlsEnabled
 Enable TLS
 
@@ -6525,18 +6544,6 @@ Example:- [TLSv1.3, TLSv1.2]
 **Type**: `java.util.Set`
 
 **Default**: `[]`
-
-**Dynamic**: `false`
-
-**Category**: TLS
-
-### tlsRequireTrustedClientCertOnConnect
-Specify whether Client certificates are required for TLS Reject.
-the Connection if the Client Certificate is not trusted
-
-**Type**: `boolean`
-
-**Default**: `false`
 
 **Dynamic**: `false`
 
@@ -6922,8 +6929,7 @@ load placement strategy[weightedRandomSelection/leastLoadedServer] (only used by
 **Category**: Load Balancer
 
 ### brokerServicePurgeInactiveFrequencyInSeconds
-How often broker checks for inactive topics to be deleted (topics with no subscriptions and no one connected) Deprecated in favor of using `brokerDeleteInactiveTopicsFrequencySeconds`
-@deprecated - unused.
+Deprecated. This setting has no effect and is retained for compatibility. Use brokerDeleteInactiveTopicsFrequencySeconds instead.
 
 **Type**: `int`
 
@@ -6933,8 +6939,19 @@ How often broker checks for inactive topics to be deleted (topics with no subscr
 
 **Category**: Policies
 
+### topicPublisherThrottlingTickTimeMillis
+Deprecated. Topic publish rate limiting no longer uses a periodic check. This setting has no effect and is retained for compatibility.
+
+**Type**: `int`
+
+**Default**: `10`
+
+**Dynamic**: `true`
+
+**Category**: Policies
+
 ### replicationTlsEnabled
-@deprecated - Use brokerClientTlsEnabled instead.
+Deprecated. This setting has no effect and is retained for compatibility. Use brokerClientTlsEnabled instead.
 
 **Type**: `boolean`
 
@@ -6944,12 +6961,34 @@ How often broker checks for inactive topics to be deleted (topics with no subscr
 
 **Category**: Replication
 
+### brokerPublisherThrottlingTickTimeMillis
+Deprecated. Broker publish rate limiting no longer uses a periodic check. This setting has no effect and is retained for compatibility.
+
+**Type**: `int`
+
+**Default**: `50`
+
+**Dynamic**: `true`
+
+**Category**: Server
+
 ### configurationStoreServers
 Configuration store connection string (as a comma-separated list). Deprecated in favor of `configurationMetadataStoreUrl`
 
 **Type**: `java.lang.String`
 
 **Default**: `null`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
+### enableNamespaceIsolationUpdateOnTime
+Deprecated. This setting has no effect and is retained for compatibility.
+
+**Type**: `boolean`
+
+**Default**: `false`
 
 **Dynamic**: `false`
 
@@ -6966,6 +7005,17 @@ Global Zookeeper quorum connection string (as a comma-separated list). Deprecate
 
 **Category**: Server
 
+### numCacheExecutorThreadPoolSize
+Deprecated. This setting has no effect and is retained for compatibility.
+
+**Type**: `int`
+
+**Default**: `10`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### numWorkerThreadsForNonPersistentTopic
 Number of worker threads to serve non-persistent topic.
 @deprecated - use topicOrderedExecutorThreadNum instead.
@@ -6973,6 +7023,17 @@ Number of worker threads to serve non-persistent topic.
 **Type**: `int`
 
 **Default**: `-1`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
+### strictTopicNameEnabled
+Deprecated. This setting has no effect on topic name validation and is retained for compatibility.
+
+**Type**: `boolean`
+
+**Default**: `false`
 
 **Dynamic**: `false`
 
@@ -7046,5 +7107,16 @@ If number of unack message range is higher than this limit then broker will pers
 **Dynamic**: `false`
 
 **Category**: Storage (Managed Ledger)
+
+### tlsRequireTrustedClientCertOnConnect
+Deprecated: use tlsClientAuthMode=REQUIRE instead. Whether a trusted client certificate is required; the connection is rejected if the client certificate is missing or not trusted. Setting it to true together with tlsClientAuthMode=NONE or OPTIONAL is a configuration error.
+
+**Type**: `boolean`
+
+**Default**: `false`
+
+**Dynamic**: `false`
+
+**Category**: TLS
 
 
