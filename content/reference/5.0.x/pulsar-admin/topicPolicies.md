@@ -1269,8 +1269,8 @@ $ pulsar-admin topicPolicies set-offload-policies options
 | `[-s, --aws-secret]` | AWS Credential Secret to use when using driver S3 or aws-s3|null|
 | `[--ro, --s3-role]` | S3 Role used for STSAssumeRoleSessionCredentialsProvider|null|
 | `[--s3-role-session-name, -rsn]` | S3 role session name used for STSAssumeRoleSessionCredentialsProvider|null|
-| `[-m, --maxBlockSizeInBytes]` | ManagedLedger offload max block Size in bytes,s3 and google-cloud-storage requires this parameter|67108864|
-| `[-rb, --readBufferSizeInBytes]` | ManagedLedger offload read buffer size in bytes,s3 and google-cloud-storage requires this parameter|1048576|
+| `[-m, --maxBlockSizeInBytes]` | ManagedLedger offload max block Size in bytes, if not set, the broker's default for the driver is used|null|
+| `[-rb, --readBufferSizeInBytes]` | ManagedLedger offload read buffer size in bytes, if not set, the broker's default for the driver is used|null|
 | `[-t, --offloadThresholdInBytes]` | ManagedLedger offload threshold in bytes|null|
 | `[-ts, --offloadThresholdInSeconds]` | ManagedLedger offload threshold in seconds|null|
 | `[-dl, --offloadDeletionLagInMillis]` | ManagedLedger offload deletion lag in bytes|null|

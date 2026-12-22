@@ -177,6 +177,13 @@ Maximum number of lookup requests allowed on each broker connection to prevent o
 
 **Default**: `50000`
 
+### maxMessageUncompressedSize
+Max uncompressed size (in bytes) of a received message payload. A compressed message whose uncompressed size is larger is not delivered and is left unacknowledged, the same way as a message that cannot be decompressed. For a batch, the limit applies to the uncompressed payload of the whole batch. A chunked message may be up to this size for each of its chunks. The limit is never lower than the broker's maxMessageSize, which the client receives when it connects: a lower value is raised to it. Setting this to 0 or a negative value disables the limit. When it is not set, the limit is 256 MB or 50% of the JVM's max direct memory, whichever is lower.
+
+**Type**: `java.lang.Long`
+
+**Default**: `null`
+
 ### maxNumberOfRejectedRequestPerConnection
 Maximum number of rejected requests of a broker in a certain time frame (60 seconds) after the current connection is closed and the client creating a new connection to connect to a different broker.
 

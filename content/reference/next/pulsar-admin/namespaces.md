@@ -2258,8 +2258,8 @@ $ pulsar-admin namespaces set-offload-policies options
 | `[--aws-secret, -s]` | AWS Credential Secret to use when using driver S3 or aws-s3|null|
 | `[--s3-role, -ro]` | S3 Role used for STSAssumeRoleSessionCredentialsProvider|null|
 | `[--s3-role-session-name, -rsn]` | S3 role session name used for STSAssumeRoleSessionCredentialsProvider|null|
-| `[--maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), default is 64MBs3 and google-cloud-storage requires this parameter|67108864|
-| `[--readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), default is 1MB|1048576|
+| `[--maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), if not set, the broker's default for the driver is used|null|
+| `[--readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), if not set, the broker's default for the driver is used|null|
 | `[--offloadAfterElapsed, -oae]` | Delay time in Millis for deleting the bookkeeper ledger after offload (or seconds,minutes,hours,days,weeks eg: 10s, 100m, 3h, 2d, 5w).|null|
 | `[--offloadAfterThreshold, -oat]` | Offload after threshold size (eg: 1M, 5M)|null|
 | `[--offloadAfterThresholdInSeconds, -oats]` | Offload after threshold seconds (or minutes,hours,days,weeks eg: 100m, 3h, 2d, 5w).|null|
@@ -2698,6 +2698,117 @@ Remove dispatcherPauseOnAckStatePersistent for a namespace
 
 ```shell
 $ pulsar-admin namespaces remove-dispatcher-pause-on-ack-state-persistent options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## get-broker-side-subscription-pattern-evaluation
+
+Get broker-side subscription pattern evaluation setting for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces get-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## set-broker-side-subscription-pattern-evaluation
+
+Enable or disable broker-side subscription pattern evaluation for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces set-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--enable, -e]` | Enable broker-side subscription pattern evaluation|false|
+| `[--disable, -d]` | Disable broker-side subscription pattern evaluation|false|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## remove-broker-side-subscription-pattern-evaluation
+
+Remove broker-side subscription pattern evaluation override for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces remove-broker-side-subscription-pattern-evaluation options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## get-subscription-pattern-max-length
+
+Get max subscription pattern length for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces get-subscription-pattern-max-length options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## set-subscription-pattern-max-length
+
+Set max subscription pattern length for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces set-subscription-pattern-max-length options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--max-length, -l]` | Max length of subscription pattern|0|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
+## remove-subscription-pattern-max-length
+
+Remove max subscription pattern length override for a namespace
+
+**Command:**
+
+```shell
+$ pulsar-admin namespaces remove-subscription-pattern-max-length options
 ```
 
 **Options:**

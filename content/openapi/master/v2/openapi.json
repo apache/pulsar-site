@@ -3342,6 +3342,9 @@
                     "dispatcherPauseOnAckStatePersistentEnabled": {
                         "type": "boolean"
                     },
+                    "enableBrokerSideSubscriptionPatternEvaluation": {
+                        "type": "boolean"
+                    },
                     "encryption_required": {
                         "type": "boolean"
                     },
@@ -3486,6 +3489,10 @@
                             "$ref": "#/components/schemas/DispatchRate"
                         },
                         "type": "object"
+                    },
+                    "subscriptionPatternMaxLength": {
+                        "format": "int32",
+                        "type": "integer"
                     },
                     "subscription_auth_mode": {
                         "enum": [
@@ -6209,6 +6216,7 @@
         },
         "/admin/v2/brokers/version": {
             "get": {
+                "description": "This operation requires Pulsar super-user privileges or the GET_VERSION broker operation.",
                 "operationId": "version",
                 "responses": {
                     "200": {
@@ -6220,6 +6228,9 @@
                             }
                         },
                         "description": "The Pulsar version"
+                    },
+                    "401": {
+                        "description": "Not authenticated, or not authorized for GET_VERSION"
                     },
                     "500": {
                         "description": "Internal server error"
@@ -9333,6 +9344,146 @@
                     }
                 },
                 "summary": "Set dispatcher pause on ack state persistent configuration for specified namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            }
+        },
+        "/admin/v2/namespaces/{tenant}/{namespace}/enableBrokerSideSubscriptionPatternEvaluation": {
+            "delete": {
+                "operationId": "removeBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Remove broker-side subscription pattern evaluation override for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "get": {
+                "operationId": "getBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "boolean"
+                                }
+                            }
+                        },
+                        "description": "Get broker-side subscription pattern evaluation setting for a namespace."
+                    },
+                    "204": {
+                        "description": "No override is set on this namespace"
+                    },
+                    "403": {
+                        "description": "Don't have admin permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Get broker-side subscription pattern evaluation setting for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "post": {
+                "operationId": "setBrokerSideSubscriptionPatternEvaluation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
+                    "description": "Whether to enable broker-side subscription pattern evaluation",
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    },
+                    "412": {
+                        "description": "Invalid parameter value"
+                    }
+                },
+                "summary": "Set broker-side subscription pattern evaluation setting for a namespace.",
                 "tags": [
                     "namespaces"
                 ]
@@ -13705,6 +13856,148 @@
                 ]
             }
         },
+        "/admin/v2/namespaces/{tenant}/{namespace}/subscriptionPatternMaxLength": {
+            "delete": {
+                "operationId": "removeSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Remove max subscription pattern length override for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "get": {
+                "operationId": "getSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "description": "Get max subscription pattern length for a namespace."
+                    },
+                    "204": {
+                        "description": "No override is set on this namespace"
+                    },
+                    "403": {
+                        "description": "Don't have admin permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    }
+                },
+                "summary": "Get max subscription pattern length for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            },
+            "post": {
+                "operationId": "setSubscriptionPatternMaxLength",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "namespace",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "format": "int32",
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "description": "Max length of subscription pattern",
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Operation successful"
+                    },
+                    "401": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "403": {
+                        "description": "Don't have super-user permission"
+                    },
+                    "404": {
+                        "description": "Tenant or namespace doesn't exist"
+                    },
+                    "412": {
+                        "description": "subscriptionPatternMaxLength must be 0 or more"
+                    }
+                },
+                "summary": "Set max subscription pattern length for a namespace.",
+                "tags": [
+                    "namespaces"
+                ]
+            }
+        },
         "/admin/v2/namespaces/{tenant}/{namespace}/subscriptionTypesEnabled": {
             "delete": {
                 "operationId": "removeSubscriptionTypesEnabled",
@@ -16044,7 +16337,7 @@
                         "description": "Tenant does not exist"
                     },
                     "409": {
-                        "description": "Partitioned topic does not exist"
+                        "description": "Partitioned topic is being deleted"
                     },
                     "412": {
                         "description": "Partitioned topic name is invalid"
@@ -18373,6 +18666,15 @@
                         }
                     },
                     {
+                        "description": "Return the effective limit, including namespace and broker defaults.",
+                        "in": "query",
+                        "name": "applied",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "description": "Whether leader broker redirected this call to this broker. For internal use.",
                         "in": "query",
                         "name": "authoritative",
@@ -18393,6 +18695,9 @@
                             }
                         },
                         "description": "Get max consumers per subscription configuration for specified topic."
+                    },
+                    "204": {
+                        "description": "No topic override is configured and applied is false"
                     },
                     "403": {
                         "description": "Don't have admin permission"
@@ -20695,7 +21000,7 @@
                 ]
             },
             "post": {
-                "description": "It increments the partitions of an existing partitioned topic.",
+                "description": "A larger count expands the topic. The current count repairs missing partitions and copies missing durable subscriptions from partition 0.",
                 "operationId": "updatePartitionedTopic_1",
                 "parameters": [
                     {
@@ -20779,17 +21084,20 @@
                     "404": {
                         "description": "Topic does not exist"
                     },
+                    "409": {
+                        "description": "The topic is unpartitioned, validation observes a deletion marker, unexpected partitions exist with force disabled, a repair observes a lower count, or rechecking a deletion marker detects a conflicting count change."
+                    },
                     "412": {
                         "description": "Partitioned topic name is invalid"
                     },
                     "422": {
-                        "description": "The number of partitions should be more than 0 and less than or equal to maxNumPartitionsPerPartitionedTopic and number of new partitions must be greater than existing number of partitions"
+                        "description": "The requested count must be at least the current count and within the maxNumPartitionsPerPartitionedTopic limit when enabled. A replicated update requires the local cluster to be in the replication cluster list."
                     },
                     "500": {
                         "description": "Internal server error"
                     }
                 },
-                "summary": "Increment partitions of an existing partitioned topic.",
+                "summary": "Update the partition count of an existing partitioned topic.",
                 "tags": [
                     "non-persistent topic"
                 ]
@@ -21489,7 +21797,7 @@
                         "description": "Partitioned topic does not exist"
                     },
                     "409": {
-                        "description": "Concurrent modification"
+                        "description": "Concurrent modification or partitioned topic is being deleted"
                     },
                     "412": {
                         "description": "Partitioned topic name is invalid"
@@ -21655,6 +21963,9 @@
                     },
                     "405": {
                         "description": "Method Not Allowed"
+                    },
+                    "409": {
+                        "description": "Partitioned topic is being deleted or concurrent modification"
                     },
                     "412": {
                         "description": "Invalid shadow source or attempt to change the source after topic creation"
@@ -27759,7 +28070,7 @@
                         "description": "Tenant does not exist"
                     },
                     "409": {
-                        "description": "Partitioned topic does not exist"
+                        "description": "Partitioned topic is being deleted"
                     },
                     "412": {
                         "description": "Partitioned topic name is invalid"
@@ -30088,6 +30399,15 @@
                         }
                     },
                     {
+                        "description": "Return the effective limit, including namespace and broker defaults.",
+                        "in": "query",
+                        "name": "applied",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "description": "Whether leader broker redirected this call to this broker. For internal use.",
                         "in": "query",
                         "name": "authoritative",
@@ -30108,6 +30428,9 @@
                             }
                         },
                         "description": "Get max consumers per subscription configuration for specified topic."
+                    },
+                    "204": {
+                        "description": "No topic override is configured and applied is false"
                     },
                     "403": {
                         "description": "Don't have admin permission"
@@ -32407,7 +32730,7 @@
                 ]
             },
             "post": {
-                "description": "It increments the partitions of an existing partitioned topic.",
+                "description": "A larger count expands the topic. The current count repairs missing partitions and copies missing durable subscriptions from partition 0.",
                 "operationId": "updatePartitionedTopic",
                 "parameters": [
                     {
@@ -32491,17 +32814,20 @@
                     "404": {
                         "description": "Topic does not exist"
                     },
+                    "409": {
+                        "description": "The topic is unpartitioned, validation observes a deletion marker, unexpected partitions exist with force disabled, a repair observes a lower count, or rechecking a deletion marker detects a conflicting count change."
+                    },
                     "412": {
                         "description": "Partitioned topic name is invalid"
                     },
                     "422": {
-                        "description": "The number of partitions should be more than 0 and less than or equal to maxNumPartitionsPerPartitionedTopic and number of new partitions must be greater than existing number of partitions"
+                        "description": "The requested count must be at least the current count and within the maxNumPartitionsPerPartitionedTopic limit when enabled. A replicated update requires the local cluster to be in the replication cluster list."
                     },
                     "500": {
                         "description": "Internal server error"
                     }
                 },
-                "summary": "Increment partitions of an existing partitioned topic.",
+                "summary": "Update the partition count of an existing partitioned topic.",
                 "tags": [
                     "persistent topic"
                 ]
@@ -33201,7 +33527,7 @@
                         "description": "Partitioned topic does not exist"
                     },
                     "409": {
-                        "description": "Concurrent modification"
+                        "description": "Concurrent modification or partitioned topic is being deleted"
                     },
                     "412": {
                         "description": "Partitioned topic name is invalid"
@@ -33367,6 +33693,9 @@
                     },
                     "405": {
                         "description": "Method Not Allowed"
+                    },
+                    "409": {
+                        "description": "Partitioned topic is being deleted or concurrent modification"
                     },
                     "412": {
                         "description": "Invalid shadow source or attempt to change the source after topic creation"
@@ -38943,7 +39272,7 @@
                         "description": "Don't have permission to administrate resources on this tenant"
                     },
                     "403": {
-                        "description": "Don't have produce permission on the topic"
+                        "description": "Don't have admin permission"
                     },
                     "404": {
                         "description": "Topic doesn't exist"
@@ -39828,6 +40157,9 @@
                     "307": {
                         "description": "Current broker doesn't serve the namespace of this topic"
                     },
+                    "400": {
+                        "description": "Invalid schema type, schema is missing or KEY_VALUE schema data is invalid"
+                    },
                     "401": {
                         "description": "Client lacks permission to produce or consume on this topic"
                     },
@@ -39839,6 +40171,9 @@
                     },
                     "412": {
                         "description": "Failed to find the ownership for the topic"
+                    },
+                    "422": {
+                        "description": "Invalid schema data"
                     },
                     "500": {
                         "description": "Internal Server Error"
@@ -40141,6 +40476,9 @@
                     "307": {
                         "description": "Current broker doesn't serve the namespace of this topic"
                     },
+                    "400": {
+                        "description": "Invalid schema type, schema is missing or KEY_VALUE schema data is invalid"
+                    },
                     "401": {
                         "description": "Client is not authorized or Don't have admin permission"
                     },
@@ -40227,6 +40565,9 @@
                     },
                     "307": {
                         "description": "Current broker doesn't serve the namespace of this topic"
+                    },
+                    "400": {
+                        "description": "The schema version is not a number"
                     },
                     "401": {
                         "description": "Client is not authorized or Don't have admin permission"
@@ -40390,6 +40731,9 @@
                     },
                     "307": {
                         "description": "Current broker doesn't serve the namespace of this topic"
+                    },
+                    "400": {
+                        "description": "Invalid schema type, schema is missing or KEY_VALUE schema data is invalid"
                     },
                     "401": {
                         "description": "Client is not authorized or Don't have admin permission"
@@ -40712,6 +41056,19 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "*/*": {
+                            "schema": {
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "description": "Properties of a subscription that doesn't exist yet; an existing subscription keeps its own"
+                },
                 "responses": {
                     "204": {
                         "description": "Subscription cursor created (or already existed)"
@@ -40726,7 +41083,7 @@
                         "description": "Internal server error"
                     }
                 },
-                "summary": "Create a subscription cursor on the segment topic at the earliest position. Super-user only.",
+                "summary": "Create a subscription cursor on the segment topic at the earliest position, with the given subscription properties. Super-user only.",
                 "tags": [
                     "segments"
                 ]

@@ -1292,7 +1292,7 @@ When [current usage < average usage - threshold], the broker with the highest lo
 **Category**: Load Balancer
 
 ### maxUnloadBundleNumPerShedding
-For each uniform balanced unload, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
+In each shedding round of UniformLoadShedder or AvgShedder, the maximum number of bundles that can be unloaded. The default value is -1, which means no limit
 
 **Type**: `int`
 
@@ -1678,7 +1678,7 @@ control the number of replicas for storing the package
 **Category**: Packages Management
 
 ### activeConsumerFailoverConsistentHashing
-Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type.For non-partitioned topics, consistent hashing is used by default.
+Enable consistent hashing for selecting the active consumer in partitioned topics with Failover subscription type. Supporting Java clients generate an internal instance id to keep same-name partitioned Failover consumers ordered in both modulo and consistent-hashing modes. Other clients should use distinct consumer names. For non-partitioned topics, consistent hashing is used by default.
 
 **Type**: `boolean`
 
@@ -2159,7 +2159,7 @@ Enables evaluating subscription pattern on broker side. Note: This config no lon
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2170,7 +2170,7 @@ Enables watching topic add/remove events on broker side for subscription pattern
 
 **Default**: `true`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -2490,6 +2490,17 @@ Grace period (seconds) the controller leader waits for a disconnected scalable-t
 **Type**: `int`
 
 **Default**: `60`
+
+**Dynamic**: `false`
+
+**Category**: Policies
+
+### scalableTopicDrainPollIntervalSeconds
+Initial and maximum intervals in seconds for polling sealed segments for a stream subscription. Specify two comma-separated positive 32-bit integers, initial <= maximum, for example 1,30. Shorter intervals can assign children sooner after their ancestors drain, but increase backlog queries from the controller to the segment owners. Jitter applies to both intervals. Requires a broker restart.
+
+**Type**: `java.util.Optional`
+
+**Default**: `Optional[2,900]`
 
 **Dynamic**: `false`
 
@@ -2834,7 +2845,7 @@ Max length of subscription pattern
 
 **Default**: `50`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Policies
 
@@ -3683,6 +3694,17 @@ Max size in bytes of entries to read from bookkeeper. By default it is 5MB.
 
 **Category**: Server
 
+### dispatcherMaxReplayPriorityDurationInMillis
+The maximum duration, in milliseconds, for which replay reads (redeliveries and due delayed messages) retain priority over normal reads. When this duration elapses while entries are waiting to be read, the dispatcher yields one scheduling round to a normal read and restarts the timer. Replays stay queued and get priority again afterwards, so a redelivery storm cannot starve fresh entries. 0 (default) disables the bound and preserves strict replay priority. Set a positive value, for example 100, where a redelivery storm can starve fresh entries.
+
+**Type**: `int`
+
+**Default**: `0`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### dispatcherMaxRoundRobinBatchSize
 Max number of entries to dispatch for a shared subscription. By default it is 20 entries.
 
@@ -3920,6 +3942,17 @@ Capacity for thread pool queue in the HTTP server Default is set to 8192.
 
 **Category**: Server
 
+### inProgressRequestFrameMemoryLimitEnabled
+Plaintext request allocator memory accounting. TRACKING samples pinned and reserved bytes. ENABLED also pauses socket reads under global memory pressure when maxMessagePublishBufferSizeInMB is positive and at most 60% of Netty's direct memory limit. Changing mode requires a broker restart.
+
+**Type**: `org.apache.pulsar.broker.ServiceConfiguration.RequestFrameMemoryMode`
+
+**Default**: `DISABLED`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
 ### internalListenerName
 Name of the listener used for cluster-internal broker-to-broker communication (lookup redirects, admin forwarding to owner or leader broker). Defaults to `internal`.
  When set (the default), the internal listener is auto-configured from `advertisedAddress` plus the *Port properties. The internal listener must advertise addresses reachable from other brokers in the same cluster; avoid overriding its URLs in `advertisedListeners` to point at an external load balancer because that would route cluster-internal traffic outside the cluster. For external clients, declare a separate non-internal listener in `advertisedListeners` instead. The default name `internal` also keeps the port-derived internal listener distinct from any user-declared listener names.
@@ -4084,6 +4117,17 @@ Max size of messages.
 **Type**: `int`
 
 **Default**: `5242880`
+
+**Dynamic**: `false`
+
+**Category**: Server
+
+### maxMessageUncompressedSize
+Max uncompressed size of a message payload that the broker decompresses, for example when returning messages through the admin API or when compacting a topic. A compressed message whose uncompressed size is larger is rejected. The limit is never lower than maxMessageSize: a lower value is raised to it, so a message the broker accepts is not rejected because of this setting. Setting this to 0 or a negative value disables the limit.
+
+**Type**: `int`
+
+**Default**: `268435456`
 
 **Dynamic**: `false`
 
@@ -4530,7 +4574,7 @@ The position that replication task start at, it can be set to earliest or latest
 **Category**: Server
 
 ### retentionCheckIntervalInSeconds
-Check between intervals to see if consumed ledgers need to be trimmed
+Minimum time in seconds between round starts for consumed ledger trimming and cursor ledger rollover checks. The broker submits checks for at most one persistent topic every 20 ms, so a round can take longer than this interval. Set to 0 or a negative value to disable periodic checks.
 
 **Type**: `int`
 
@@ -4541,7 +4585,7 @@ Check between intervals to see if consumed ledgers need to be trimmed
 **Category**: Server
 
 ### skipBrokerShutdownOnOOM
-Flag to skip broker shutdown when broker handles Out of memory error
+Flag to skip broker shutdown when broker handles Out of memory error. The flag does not stop the JVM exit of -Dpulsar.allocator.exit_on_oom=true, which bin/pulsar sets. To keep the broker running after such an error, also add -Dpulsar.allocator.exit_on_oom=false to PULSAR_EXTRA_OPTS.
 
 **Type**: `boolean`
 
@@ -4682,7 +4726,7 @@ The class name of the topic policies service. There are 2 built-in implementatio
 **Category**: Server
 
 ### topicPolicyListenerReplayEnabled
-When enabled, all registered topic-policy listeners in a namespace are re-notified with the current topic policies after the namespace's topic-policy cache finishes its initial load. Topics load and apply their own policies when they are loaded, so this broadcast is normally redundant; it is only needed for custom plugins that register TopicPolicyListeners and depend on it for backwards compatibility. Disabled by default. Whatever this setting says, the listeners of a namespace are re-notified once when the broker replaces a __change_events reader that stopped delivering (see topicPoliciesCacheInitTimeoutSeconds), because the topics that are already loaded missed the events that reader withheld.
+When enabled, all registered topic-policy listeners in a namespace are re-notified with the current topic policies after the namespace's topic-policy cache finishes its initial load. Topics load and apply their own policies when they are loaded, so this broadcast is normally redundant; it is only needed for custom plugins that register TopicPolicyListeners and depend on it for backwards compatibility. Disabled by default. Whatever this setting says, the listeners of a namespace are re-notified once when the broker, while it serves the namespace, has closed the namespace's __change_events reader and reads the topic again with a new one, for example after the reader stopped delivering (see topicPoliciesCacheInitTimeoutSeconds), because the topics that are already loaded missed the events that no reader delivered.
 
 **Type**: `boolean`
 
@@ -4703,7 +4747,7 @@ Bad or malicious regex patterns requiring extensive backtracing could cause high
 
 **Default**: `RE2J_WITH_JDK_FALLBACK`
 
-**Dynamic**: `false`
+**Dynamic**: `true`
 
 **Category**: Server
 
@@ -5362,6 +5406,17 @@ Driver to use to offload old data to long term storage
 **Type**: `java.lang.String`
 
 **Default**: `null`
+
+**Dynamic**: `false`
+
+**Category**: Storage (Ledger Offloading)
+
+### managedLedgerOffloadFlowPermitsPerSecond
+The number of bytes permitted per second to read from bookies for offloading on this broker. A non-positive value disables offload read throttling.
+
+**Type**: `long`
+
+**Default**: `-1`
 
 **Dynamic**: `false`
 

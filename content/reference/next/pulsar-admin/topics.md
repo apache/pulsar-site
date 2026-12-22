@@ -9,6 +9,27 @@ $ pulsar-admin topics subcommand
 
 
 
+## start-publish-trace
+
+Temporarily trace successful publish receipts. Tracing a whole partitioned or scalable topic requires authentication and a superuser broker client. With authentication disabled, specify a partition or segment.
+
+**Command:**
+
+```shell
+$ pulsar-admin topics start-publish-trace options
+```
+
+**Options:**
+
+|Flag|Description|Default|
+|---|---|---|
+| `[--sample-rate]` | Sampling probability (0 through 1)|0.0|
+| `[--min-duration-ms]` | Nonnegative inclusive latency threshold in ms|0|
+| `[--period]` | Positive integer with a unit, for example 30s or 10m|null|
+| `[-h, --help]` | Show this help message and exit.|false|
+| `[-v, --version]` | Print version information and exit.|false|
+
+
 ## list
 
 Get the list of topics under a namespace.
@@ -1398,8 +1419,8 @@ $ pulsar-admin topics set-offload-policies options
 | `[-s, --aws-secret]` | AWS Credential Secret to use when using driver S3 or aws-s3|null|
 | `[--ro, --s3-role]` | S3 Role used for STSAssumeRoleSessionCredentialsProvider|null|
 | `[--s3-role-session-name, -rsn]` | S3 role session name used for STSAssumeRoleSessionCredentialsProvider|null|
-| `[-m, --maxBlockSizeInBytes, --maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), default is 64MBs3 and google-cloud-storage requires this parameter|67108864|
-| `[-rb, --readBufferSizeInBytes, --readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), default is 1MBs3 and google-cloud-storage requires this parameter|1048576|
+| `[-m, --maxBlockSizeInBytes, --maxBlockSize, -mbs]` | Max block size (eg: 32M, 64M), if not set, the broker's default for the driver is used|null|
+| `[-rb, --readBufferSizeInBytes, --readBufferSize, -rbs]` | Read buffer size (eg: 1M, 5M), if not set, the broker's default for the driver is used|null|
 | `[-t, --offloadThresholdInBytes, --offloadAfterThreshold, -oat]` | Offload after threshold size (eg: 1M, 5M)|null|
 | `[-ts, --offloadThresholdInSeconds, --offloadAfterThresholdInSeconds, -oats]` | Offload after threshold seconds (or minutes,hours,days,weeks eg: 100m, 3h, 2d, 5w).|null|
 | `[-dl, --offloadDeletionLagInMillis, --offloadAfterElapsed, -oae]` | Delay time in Millis for deleting the bookkeeper ledger after offload (or seconds,minutes,hours,days,weeks eg: 10s, 100m, 3h, 2d, 5w).|null|

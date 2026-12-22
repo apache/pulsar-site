@@ -33,6 +33,17 @@ Interface that abstracts the access to a key store.
 
 **Default**: `null`
 
+### properties
+A name or value property of this reader.
+
+`properties` is application defined metadata attached to the consumer that backs the reader.
+
+When getting a topic stats, associate this metadata with the consumer stats for easier identification.
+
+**Type**: `java.util.SortedMap`
+
+**Default**: `{}`
+
 ### readCompacted
 If enabling `readCompacted`, a consumer reads messages from a compacted topic rather than a full message backlog of a topic.
 
