@@ -112,11 +112,18 @@ module.exports = [
     "version": ""
   },
   {
+    "tagName": "v4.0.15",
+    "vtag": "4.0.x",
+    "releaseNotes": "/release-notes/versioned/client-java-4.0.15/",
+    "doc": "/docs/4.0.x/client-libraries-java",
+    "version": "v4.0.x"
+  },
+  {
     "tagName": "v4.0.14",
     "vtag": "4.0.x",
     "releaseNotes": "/release-notes/versioned/client-java-4.0.14/",
     "doc": "/docs/4.0.x/client-libraries-java",
-    "version": "v4.0.x"
+    "version": ""
   },
   {
     "tagName": "v4.0.13",
