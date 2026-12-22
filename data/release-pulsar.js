@@ -46,12 +46,21 @@ module.exports = [
   },
   {
     "author": "lhotari",
+    "tagName": "v4.2.6",
+    "publishedAt": "2026-12-22T16:59:47Z",
+    "vtag": "4.2.x",
+    "releaseNotes": "/release-notes/versioned/pulsar-4.2.6/",
+    "doc": "/docs/4.2.x",
+    "version": "v4.2.x"
+  },
+  {
+    "author": "lhotari",
     "tagName": "v4.2.5",
     "publishedAt": "2026-10-05T19:23:03Z",
     "vtag": "4.2.x",
     "releaseNotes": "/release-notes/versioned/pulsar-4.2.5/",
     "doc": "/docs/4.2.x",
-    "version": "v4.2.x"
+    "version": ""
   },
   {
     "author": "lhotari",
