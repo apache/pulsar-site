@@ -893,6 +893,28 @@ Time to wait before fixing any stuck in-flight service unit states. The leader m
 
 **Category**: Load Balancer
 
+### loadBalancerLoadDataWriteBatchDelayMillis
+Delay in milliseconds between completion of one load data write batch and the next batch on the ModularLoadManagerImpl leader. Applies only when loadBalancerLoadDataWriteBatchSize is positive. Zero disables the delay.
+
+**Type**: `long`
+
+**Default**: `100`
+
+**Dynamic**: `false`
+
+**Category**: Load Balancer
+
+### loadBalancerLoadDataWriteBatchSize
+Maximum number of bundle and broker time-average metadata writes per batch on the ModularLoadManagerImpl leader. Zero (default) submits the whole round at once. Set a positive value, for example 32, to pace large clusters and avoid a burst of metadata store writes.
+
+**Type**: `int`
+
+**Default**: `0`
+
+**Dynamic**: `false`
+
+**Category**: Load Balancer
+
 ### loadBalancerLoadPlacementStrategy
 load balance placement strategy. Default is AvgShedder since 5.0.0 (LeastLongTermMessageRate before), which binds placement to the AvgShedder shedding strategy so that unloaded bundles land on the broker the shedder chose for them. It only takes effect together with loadBalancerLoadSheddingStrategy=AvgShedder; with any other shedding strategy the broker falls back to LeastLongTermMessageRate placement and logs a warning.
 
