@@ -562,7 +562,9 @@ Replicating data to a remote cluster and then removing that cluster from the nam
 
 :::note
 
-* The replication starts from step 4, which means existing messages in your old cluster are not replicated.
-* If you have some older messages to migrate, you can pre-create the replication subscriptions for each topic and set it at the earliest position by using `pulsar-admin topics create-subscription -s pulsar.repl.new-cluster -m earliest <topic>`. Until [PIP-356](https://github.com/apache/pulsar/blob/master/pip/pip-356.md) is merged you will need to unload the topic to start georeplication.
+* Replication starts at step 4, when the new cluster is added to the namespace. Messages produced in the old cluster before that point are not replicated.
+* `replicationStartAt` defaults to `latest`, so a replicator starts at the end of the topic. To migrate the existing backlog, set it to `earliest` on the old cluster **before** step 4 by running `bin/pulsar-admin brokers update-dynamic-config --config replicationStartAt --value earliest`. The setting is dynamic, so no broker restart is needed. It is broker-level: it applies to every namespace and topic on that broker. [PIP-356](https://github.com/apache/pulsar/blob/master/pip/pip-356.md) also proposed namespace-level and topic-level settings, but only the broker-level one is implemented so far.
+* Changing `replicationStartAt` does not move a replicator cursor that already exists. To restart replication from the earliest position, stop replication for the topic and unload the topic, which makes the broker delete the `pulsar.repl.<cluster>` cursor, then set `replicationStartAt=earliest` and add the cluster back. Removing a cluster from the `clusters` configuration can trigger [cascading topic deletions](#cascading-topic-deletions-when-modifying-the-replication-clusters-configuration), so check that section first.
+* Releases before PIP-356 (before 3.4.0, 3.3.1 and 3.0.6) do not have `replicationStartAt`. On those releases, pre-create the replicator cursor at the earliest position with `bin/pulsar-admin topics create-subscription -s pulsar.repl.new-cluster -m earliest <topic>`, then unload the topic so that the replicator opens the existing cursor instead of creating a new one at `latest`.
 
 :::
