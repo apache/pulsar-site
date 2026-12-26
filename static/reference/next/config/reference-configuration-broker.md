@@ -3616,8 +3616,10 @@ Control the tick time for when retrying on delayed delivery, affecting the accur
 **Category**: Server
 
 ### delayedDeliveryTrackerFactoryClassName
-Class name of the factory that implements the delayed deliver tracker.
-If value is "org.apache.pulsar.broker.delayed.BucketDelayedDeliveryTrackerFactory", will create bucket based delayed message index tracker.
+Class name of the delayed delivery tracker factory.
+The org.apache.pulsar.broker.delayed.BucketDelayedDeliveryTrackerFactory uses buckets
+only for durable subscriptions. Non-durable subscriptions keep the entire delayed message
+index in memory, so a large backlog can increase broker heap usage.
 
 
 **Type**: `java.lang.String`
@@ -5970,6 +5972,8 @@ Default is `CRC32C`. Other possible options are `CRC32`, `MAC` or `DUMMY` (no ch
 
 ### managedLedgerForceRecovery
 Skip managed ledger failure to forcefully recover managed ledger.
+
+ A cursor whose cursor ledger fails to open or read is rewound to the mark-delete position last saved in the cursor metadata, so the messages acknowledged after it are delivered again. A last data ledger whose recovery fails, even because bookies are only down temporarily, is skipped, so its messages are lost; it is left in BookKeeper. Enable it only for disaster recovery.
 
 **Type**: `boolean`
 
