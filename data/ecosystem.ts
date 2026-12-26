@@ -367,6 +367,12 @@ export const resources: Record<Category, Resource[]> = {
         source_or_sink: 'Source'
       },
       {
+        name: 'Paymos Connector',
+        description: 'Pulsar IO Source and Sink connector for Paymos HMAC-SHA256 webhooks, invoices, refunds, and payment channels.',
+        link: 'https://github.com/Paymos-labs/pulsar-io-paymos',
+        source_or_sink: 'Source and Sink'
+      },
+      {
         name: 'PLC4X Connector',
         description: '',
         link: 'https://github.com/datastax/pulsar-3rdparty-connector/tree/master/pulsar-connectors/plc4x',
