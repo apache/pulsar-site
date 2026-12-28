@@ -893,6 +893,28 @@ Time to wait before fixing any stuck in-flight service unit states. The leader m
 
 **Category**: Load Balancer
 
+### loadBalancerLoadDataWriteBatchDelayMillis
+Delay in milliseconds between completion of one load data write batch and the next batch on the ModularLoadManagerImpl leader. Applies only when loadBalancerLoadDataWriteBatchSize is positive. Zero disables the delay.
+
+**Type**: `long`
+
+**Default**: `100`
+
+**Dynamic**: `false`
+
+**Category**: Load Balancer
+
+### loadBalancerLoadDataWriteBatchSize
+Maximum number of bundle and broker time-average metadata writes per batch on the ModularLoadManagerImpl leader. Zero (default) submits the whole round at once. Set a positive value, for example 32, to pace large clusters and avoid a burst of metadata store writes.
+
+**Type**: `int`
+
+**Default**: `0`
+
+**Dynamic**: `false`
+
+**Category**: Load Balancer
+
 ### loadBalancerLoadPlacementStrategy
 load balance placement strategy. Default is AvgShedder since 5.0.0 (LeastLongTermMessageRate before), which binds placement to the AvgShedder shedding strategy so that unloaded bundles land on the broker the shedder chose for them. It only takes effect together with loadBalancerLoadSheddingStrategy=AvgShedder; with any other shedding strategy the broker falls back to LeastLongTermMessageRate placement and logs a warning.
 
@@ -3594,8 +3616,10 @@ Control the tick time for when retrying on delayed delivery, affecting the accur
 **Category**: Server
 
 ### delayedDeliveryTrackerFactoryClassName
-Class name of the factory that implements the delayed deliver tracker.
-If value is "org.apache.pulsar.broker.delayed.BucketDelayedDeliveryTrackerFactory", will create bucket based delayed message index tracker.
+Class name of the delayed delivery tracker factory.
+The org.apache.pulsar.broker.delayed.BucketDelayedDeliveryTrackerFactory uses buckets
+only for durable subscriptions. Non-durable subscriptions keep the entire delayed message
+index in memory, so a large backlog can increase broker heap usage.
 
 
 **Type**: `java.lang.String`
@@ -5949,6 +5973,8 @@ Default is `CRC32C`. Other possible options are `CRC32`, `MAC` or `DUMMY` (no ch
 ### managedLedgerForceRecovery
 Skip managed ledger failure to forcefully recover managed ledger.
 
+ A cursor whose cursor ledger fails to open or read is rewound to the mark-delete position last saved in the cursor metadata, so the messages acknowledged after it are delivered again. A last data ledger whose recovery fails, even because bookies are only down temporarily, is skipped, so its messages are lost; it is left in BookKeeper. Enable it only for disaster recovery.
+
 **Type**: `boolean`
 
 **Default**: `false`
@@ -6207,10 +6233,10 @@ This has no effect when cacheEvictionByExpectedReadCount is enabled.
 **Category**: Storage (Managed Ledger)
 
 ### managedLedgerNewEntriesCheckDelayInMillis
-New entries check delay for the cursor under the managed ledger. 
-If no new messages in the topic, the cursor will try to check again after the delay time. 
-For consumption latency sensitive scenario, can set to a smaller value or set to 0.
-Of course, this may degrade consumption throughput. Default is 10ms.
+How long, in milliseconds, a cursor, such as that of a subscription, waits before it checks again when it finds no new messages to read. If there are still none then, it is notified when the next message is stored.
+The delay lets messages that arrive close together be read and dispatched together. It can add about its own length to the end-to-end latency of consumers that keep up with the topic.
+A smaller value can lower that latency, but can lead to more frequent reads and dispatches. This can cost more CPU in the broker and in the consuming applications, and may degrade consumption throughput. How much depends on the workload.
+With 0, the cursor is notified of new messages without this delay. Default is 10.
 
 **Type**: `int`
 
