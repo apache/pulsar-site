@@ -494,8 +494,8 @@ $ pulsar-admin topics expire-messages options
 |---|---|---|
 | `[-s, --subscription]` | Subscription to be skip messages on|null|
 | `[-t, --expireTime]` | Expire messages older than time in seconds (or minutes, hours, days, weeks eg: 100m, 3h, 2d, 5w)|-1|
-| `[--position, -p]` | message position to reset back to (ledgerId:entryId)|null|
-| `[-e, --exclude-reset-position]` | Exclude the reset position, start consume messages from the next position.|false|
+| `[--position, -p]` | Expire messages up to this position (ledgerId:entryId)|null|
+| `[-e, --exclude-reset-position]` | Keep the message at --position and expire only earlier messages.|false|
 | `[-h, --help]` | Show this help message and exit.|false|
 | `[-v, --version]` | Print version information and exit.|false|
 
