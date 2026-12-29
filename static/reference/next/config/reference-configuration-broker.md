@@ -5101,11 +5101,11 @@ BK rack-aware bookie selection policy will try to get bookies from at least 'boo
 **Category**: Storage (BookKeeper)
 
 ### bookkeeperClientNumIoThreads
-Number of BookKeeper client IO threads. Default is Runtime.getRuntime().availableProcessors() * 2
+Number of BookKeeper client IO threads. Default is 4. Unless enableBusyWait is true, increase it when the busiest bookkeeper-io thread stays busy. Only used when bookkeeperClientSeparatedIoThreadsEnabled is true
 
 **Type**: `int`
 
-**Default**: `2`
+**Default**: `4`
 
 **Dynamic**: `false`
 
@@ -5973,7 +5973,7 @@ Default is `CRC32C`. Other possible options are `CRC32`, `MAC` or `DUMMY` (no ch
 ### managedLedgerForceRecovery
 Skip managed ledger failure to forcefully recover managed ledger.
 
- A cursor whose cursor ledger fails to open or read is rewound to the mark-delete position last saved in the cursor metadata, so the messages acknowledged after it are delivered again. A last data ledger whose recovery fails, even because bookies are only down temporarily, is skipped, so its messages are lost; it is left in BookKeeper. Enable it only for disaster recovery.
+ A cursor whose cursor ledger fails to open or read is rewound to the mark-delete position last saved in the cursor metadata, so the messages acknowledged after it are delivered again. A last data ledger whose recovery fails, even because bookies are only down temporarily, is skipped, so its messages are lost; it is left in BookKeeper. Pending ack replay records a skip through the recovery boundary for missing data or a ledger that stays unavailable after three retries. Later loads honor the skip. Messages covered by a skipped ack or a discarded pending cumulative ack may be redelivered. Enable it only for disaster recovery.
 
 **Type**: `boolean`
 

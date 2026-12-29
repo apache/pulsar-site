@@ -39290,7 +39290,7 @@
                         "description": "Already a scalable topic, being created as one, or legacy v4 clients are still connected and force was not set"
                     },
                     "500": {
-                        "description": "Internal server error"
+                        "description": "Internal server error. If the topic is scalable by now, migrate it again to terminate the old topics that are still open"
                     }
                 },
                 "summary": "Migrate an existing regular (partitioned or non-partitioned) topic to a scalable topic.",
@@ -39874,6 +39874,9 @@
                     },
                     "404": {
                         "description": "Scalable topic or subscription doesn't exist"
+                    },
+                    "412": {
+                        "description": "Subscription has active consumers. If they are only attached to segments, it may have been deleted from other segments"
                     },
                     "500": {
                         "description": "Internal server error"
@@ -40997,6 +41000,9 @@
                     },
                     "403": {
                         "description": "This operation requires super-user access"
+                    },
+                    "412": {
+                        "description": "Subscription has active consumers"
                     },
                     "500": {
                         "description": "Internal server error"
