@@ -93,22 +93,11 @@ class GetSecretValueFunction(Function):
 </TabItem>
 <TabItem value="Go">
 
-```go
-func secretLoggerFunc(ctx context.Context, input []byte) {
-    fc, ok := pf.FromContext(ctx)
-    if !ok {
-        logutil.Fatal("Function context is not defined")
-    }
+:::note
 
-    secretValue := fc.GetSecretValue(string(input))
+Reading secrets from Go functions is available in Pulsar 5.1.0 and later. It is not available in Pulsar 5.0.x. See the [current documentation](pathname:///docs/functions-develop-security) for the Go API.
 
-    if secretValue == nil {
-        logutil.Warnf("No secret with key %s", input)
-    } else {
-        logutil.Infof("The secret %s has value %s", input, secretValue)
-    }
-}
-```
+:::
 
 </TabItem>
 </Tabs>
