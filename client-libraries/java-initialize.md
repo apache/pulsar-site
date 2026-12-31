@@ -32,6 +32,22 @@ If you run a cluster in [standalone mode](pathname:///docs/getting-started-stand
 
 For detailed client configurations, see the [reference doc](/reference/#/@pulsar:version_reference@/client/).
 
+## Enable TLS
+
+To connect over TLS, use the `pulsar+ssl://` scheme (or `https://` for HTTP lookup) and point the client at the CA that signed the broker certificate:
+
+```java
+PulsarClient client = PulsarClient.builder()
+        .serviceUrl("pulsar+ssl://broker.example.com:6651")
+        .tlsTrustCertsFilePath("/path/to/ca.cert.pem")
+        .enableTlsHostnameVerification(true) // the default
+        .build();
+```
+
+For mTLS, also set `tlsCertificateFilePath(...)` and `tlsKeyFilePath(...)` to the client certificate and its PKCS#8 private key. To create the certificates and configure the broker, see [Transport encryption using TLS](pathname:///docs/next/security-tls-transport).
+
+**Post-quantum key exchange.** The Java client negotiates the hybrid post-quantum key exchange `X25519MLKEM768` by default on any JDK, because both client dependencies include Netty's native BoringSSL engine. You need no extra configuration. It falls back to the JDK's TLS if you set `sslProvider` to `JDK` or exclude `netty-tcnative-boringssl-static` from your dependencies; see [Post-quantum TLS key exchange](pathname:///docs/next/security-post-quantum#java-client).
+
 ## Share resources across client instances
 
 When separate v4 `PulsarClient` instances are needed, for example for different authentication configurations, `PulsarClientSharedResources` can share their memory budget, executors, timers, event loops, and DNS resolver/cache. The clients keep their own producers, consumers, and connections.

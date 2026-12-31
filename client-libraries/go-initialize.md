@@ -57,3 +57,21 @@ func main() {
 ```
 
 For all configurable parameters, see [`ClientOptions`](https://pkg.go.dev/github.com/apache/pulsar-client-go/pulsar#ClientOptions).
+
+## Enable TLS
+
+To connect over TLS, use the `pulsar+ssl://` scheme and point the client at the CA that signed the broker certificate. Hostname verification is off by default in the Go client, so enable it with `TLSValidateHostname`:
+
+```go
+client, err := pulsar.NewClient(pulsar.ClientOptions{
+    URL:                   "pulsar+ssl://broker.example.com:6651",
+    TLSTrustCertsFilePath: "/path/to/ca.cert.pem",
+    TLSValidateHostname:   true,
+    // For mTLS, also set the client certificate and key.
+    Authentication: pulsar.NewAuthenticationTLS("/path/to/client.cert.pem", "/path/to/client.key-pk8.pem"),
+})
+```
+
+For full control, pass your own [`tls.Config`](https://pkg.go.dev/crypto/tls#Config) in `ClientOptions.TLSConfig`. To create the certificates and configure the broker, see [Transport encryption using TLS](pathname:///docs/next/security-tls-transport).
+
+**Post-quantum key exchange.** The Go client uses Go's `crypto/tls`, which offers the hybrid post-quantum key exchange `X25519MLKEM768` by default from Go 1.24. Build with Go 1.24 or later and set the `go` line of your `go.mod` to `go 1.24` or later; you need no client configuration. See [Post-quantum TLS key exchange](pathname:///docs/next/security-post-quantum#other-clients).
