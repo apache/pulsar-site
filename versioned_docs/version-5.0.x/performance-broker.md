@@ -107,6 +107,46 @@ Setting either look-ahead limit to `0` disables that component of the calculatio
 
 Individual acknowledgment tracking uses the bitmap implementation. `managedLedgerPersistIndividualAckAsLongArray` (default **`true`**) selects the persisted acknowledgment format; the default stores the bitmap as an array of long values. See the [upgrade guide](administration-upgrade.md) for compatibility changes to acknowledgment persistence settings.
 
+A cursor with individual acknowledgements also has to remember which messages are still unacknowledged, because the mark-delete position can only advance once every earlier message has been acknowledged.
+That state is not persisted directly: the cursor persists its complement — the ranges of messages already acknowledged above the mark-delete — as part of the cursor metadata rather than per acknowledgement.
+
+The persisted ack state is bounded by `managedLedgerMaxUnackedRangesToPersist` (**`200000`** in the current `conf/broker.conf`; 4.0.x ships `10000`). With `managedLedgerPersistIndividualAckAsLongArray=false` (the only format in 4.0.x), the persist keeps at most that many ranges. With the default `true`:
+
+- **On 5.0.x**, the limit counts acknowledged entries, not ranges: the persist keeps the data ledgers oldest-first while the running total of acknowledged entries fits the limit, and drops the ledger that crosses it — and every newer one — whole. The range count can be far below the limit while the persist still truncates.
+- **On the next release** (changed in #27945), the persist counts actual ranges: below the limit the ack state is stored as the complete `MessageRange` list, at or above it as a complete per-ledger bitmap snapshot, falling back to the truncated `MessageRange` list when the snapshot does not fit the budget.
+
+Every persist rewrites the full cursor state into the cursor's own ledger in BookKeeper; the metadata store sees the ack ranges at close/unload, within `managedLedgerMaxUnackedRangesToPersistInMetadataStore` (**`200000`** in current releases, `1000` in 4.x), and in the cursor-ledger write-failure fallback.
+
+Truncation affects only the persisted cursor info: after a restart or unload, the acknowledged messages that did not fit are delivered again. No messages are lost, but a consumer can receive ones it has already acknowledged.
+
+Truncation is reported only from the `MessageRange` serialization. On 5.0.x that covers the legacy format's persist and the close/unload persist that writes the ranges to the metadata store: on the default long-array format the regular persist truncates silently — no WARN, no counter increment — so an operator watching either signal sees nothing while whole ledgers of acknowledgements are dropped. On the next release (#27945) the persist counts actual ranges and either writes a complete per-ledger bitmap snapshot or falls back to the truncated `MessageRange` list, with the WARN and the counter, only when the snapshot does not fit. The batch-index signals fire on the default path on both releases.
+
+The broker logs the WARN on the first persist that truncates state and re-arms only on the next non-empty persist at or below the limit, so a cursor that stays above the limit produces one WARN, not one per persist; a cursor drained to zero ranges does not re-arm at all, so a recurrence then shows up only in the counter. The counter `pulsar.broker.managed_ledger.cursor.persist.unacked_ranges.truncated` increments on every persist that truncates state and carries the `pulsar.namespace`, `pulsar.managed_ledger.name` and `pulsar.managed_ledger.cursor.name` attributes; the WARN log line carries only totalRanges, maxRanges and truncated. See [OpenTelemetry metrics](reference-metrics-opentelemetry.md).
+
+Partially acknowledged batch messages are bounded separately. Batch index acknowledgment (`acknowledgmentAtBatchIndexLevelEnabled`) is enabled by default in current releases (`false` only in 4.0.x). Up to `managedLedgerMaxBatchDeletedIndexToPersist` (**`200000`** in the current `conf/broker.conf`; 4.0.x ships `10000`) partially acknowledged batch messages per subscription have their deleted indexes persisted — each entry is one batch-message position carrying the whole delete set, so the limit counts batch messages, not indexes. Truncation comes with the matching WARN — once per overflow, re-arming like the ranges WARN — and the counter `pulsar.broker.managed_ledger.cursor.persist.batch_deleted_indexes.truncated`.
+
+What grows toward the limit depends on the release:
+
+- **On 5.0.x's default long-array format**, the compared quantity is the cumulative number of acknowledged entries per ledger: it grows with the message rate times how long the oldest hole stays open, with zero disorder — for example, a Shared subscription at 2,000 msg/s whose mark-delete is pinned by one negative-acked message crosses `200000` entries in about 100 seconds, inside a single contiguous range.
+- **On the next release (#27945) and the legacy format (`false`, 4.0.x)**, the limit counts actual ranges, so it is acknowledgement disorder that grows toward the limit, not the message rate.
+
+It grows fastest for:
+
+- **Shared and Key_Shared subscriptions that use individual acknowledgements.** Several consumers acknowledge interleaved messages, so the acknowledged set is fragmented by construction.
+- **Consumers that acknowledge out of order**, for example on a thread pool that completes messages in a different order than they arrived.
+- **A slow consumer behind a large backlog.** One lagging consumer holds a long unacknowledged span while the others move on, leaving many small holes.
+- **Delayed message delivery combined with individual acknowledgements**, where scheduled messages interleave with ordinary acknowledgements.
+
+A cursor that acknowledges cumulatively keeps no ranges — its progress is the mark-delete position — so it does not approach the limit.
+
+Fix the acknowledgement pattern before raising the limit:
+
+1. **Reduce fragmentation on the consumer side.** Cumulative acknowledgement is an option only for Exclusive and Failover subscriptions — on Shared and Key_Shared the broker ignores it with a WARN. For Shared subscriptions, keep consumer progress even, because skew turns a clean prefix into a fragmented set, and prefer smaller receive queues: `receiverQueueSize` is the number of dispatched-but-unacknowledged messages a consumer holds, so a lagging consumer's in-flight window is where holes come from.
+2. **Raise the limit only after step 1.** The limit is not dynamic: raising it needs a broker restart, and the shutdown persist still runs with the old limit, so drain the holes — have lagging consumers acknowledge their in-flight messages — before restarting. On 5.0.x the persisted size does not grow with the range count: the default format persists per-ledger bitmaps, bounded by the backlog span (the `conf/broker.conf` comment notes about 30M entries fit under the default limits). On next, the `MessageRange` form grows with the range count, capped by the same limit; the component that grows with holes is the batch-index state. In steady state every persist appends the cursor state to the cursor's own ledger in BookKeeper, so raise it in steps and watch cursor-ledger entry size and BookKeeper write latency, not only the counter.
+3. **Check the format settings while you are there.** `managedLedgerPersistIndividualAckAsLongArray=true` (the default) persists the ack state as per-ledger bitmaps — always on 5.0.x, and on next for cursors at or above the limit; below the limit on next the state persists as the `MessageRange` list, which is also the fallback when the bitmap snapshot does not fit the budget. `managedCursorInfoCompressionType=LZ4` compresses the cursor info written to the metadata store at close/unload once it exceeds `managedCursorInfoCompressionThresholdInBytes` (16 KiB); it does not compress the cursor-ledger entries. LZ4 is not the default in every release, so check the value before you rely on it.
+
+An operator who sees the WARN or the truncated counter should assume that the next broker restart or topic unload would replay already acknowledged messages, and act before that reload: drain the holes first, because the restart that applies a raised limit replays with the old one.
+
 ## Cache retention and allocation
 
 `managedLedgerCacheSizeMB` controls the logical size of the shared entry cache. Its default is **20% of JVM direct memory**, expressed in MB, with a minimum of **64 MB**. It does not cap all direct memory or the process's resident memory. Allocators, network buffers, outstanding reads, and other broker state consume additional memory.
