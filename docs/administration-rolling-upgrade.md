@@ -104,6 +104,32 @@ Rebalancing can take multiple shedding cycles, depending on thresholds, cooldown
 
 For the modular load manager, use [AvgShedder](administration-load-balance.md#avgshedder) as both the shedding and placement strategy, as configured by default from Pulsar 5.0.0. Once shedding resumes and the leader has current load reports, AvgShedder can pair heavily loaded brokers with lightly loaded replacements and direct shed bundles to those replacements. While shedding is paused, ordinary assignments without a planned shedding destination use random selection from the eligible candidates; AvgShedder does **not** guarantee that each released bundle goes to the newly started, least-loaded broker. Use [explicit destination unloads](#move-bundles-yourself) if the rollout needs that placement guarantee.
 
+### Limit the bundle moves after shedding resumes
+
+In one shedding cycle, AvgShedder moves `maxUnloadPercentage` of the load difference between a broker pair. The default is 0.5 from Pulsar 5.0.0. The first shedding cycle after a rolling upgrade therefore moves half of the difference between the busiest broker and the nearly empty broker that restarted last.
+
+AvgShedder sorts the bundles of the busy broker by load, largest first. It selects each bundle that fits into the remaining share and skips each bundle that doesn't. A broker with many small bundles can therefore unload hundreds of bundles in one shedding cycle. This also happens when one bundle carries more load than the share. AvgShedder skips that bundle and selects small bundles until the share runs out. That can be nearly every other bundle of the broker. The load of a bundle is an average over its recent load reports. The average decays toward 0 after the traffic stops but stays above 0. AvgShedder therefore also selects bundles that are idle now.
+
+The destination broker loads the topics of all these bundles at the same time. A topic load that takes longer than `topicLoadTimeoutSeconds`, 60 seconds by default, fails. Clients reconnect until the destination broker has loaded every topic.
+
+After AvgShedder unloads a bundle, it doesn't select the bundle again for `loadBalancerSheddingGracePeriodMinutes`, 30 minutes by default. After that time, the same small bundles can move again when the destination broker sheds load.
+
+A lower `maxUnloadPercentage` doesn't limit the number of bundles. A lower value makes the share smaller. The largest bundles then stop fitting into it, and AvgShedder moves smaller bundles instead. AvgShedder also stops shedding by message rate once the share drops to `minUnloadMessage` or below. A lower value therefore leaves a larger difference between the brokers. For example, with `minUnloadMessage` at 1000 and `maxUnloadPercentage` at 0.1, shedding by message rate stops at a difference of 10,000 messages per second. Shedding then continues by throughput only while the throughput share exceeds `minUnloadMessageThroughput`.
+
+Before Pulsar 5.1.0, no setting limits the number of bundles in a shedding cycle of AvgShedder. To control how many bundles move to the broker that restarted last, keep shedding paused and [move bundles yourself](#move-bundles-yourself) at the rate at which the destination broker loads their topics without timeouts.
+
+From Pulsar 5.1.0, AvgShedder honors `maxUnloadBundleNumPerShedding`. The setting limits the number of bundles that one shedding cycle unloads across all broker pairs. Set it before you restore `loadBalancerSheddingEnabled`.
+
+To choose the limit, take the number of topics that the destination broker loads in a few seconds, and divide it by the average number of topics in a bundle. The `Loaded topic` lines in the log of the destination broker show how many topics it loads per second. For example, a broker that loads about 100 topics per second loads the topics of 50 bundles with 10 topics each in about 5 seconds:
+
+```shell
+pulsar-admin brokers update-dynamic-config --config maxUnloadBundleNumPerShedding --value 50
+```
+
+Keep `maxUnloadPercentage` at 0.5 when you set the limit. AvgShedder selects the largest bundles that fit into the share first, so the limit then moves as much load as possible with the fewest bundles. The limit doesn't change how AvgShedder selects bundles. It only stops the selection once the shedding cycle has selected that many bundles. When one bundle carries more load than the share, the limit reduces the number of small bundles in one shedding cycle, and later shedding cycles can still move the rest.
+
+A broker pair that the limit stops before it selects a bundle keeps its hit counts and sheds in the next shedding cycle. A broker pair that the limit stops partway through resets its hit counts, like any other broker pair that sheds. The broker pair sheds its remaining bundles only after it reaches a hit count threshold again. With the default `loadBalancerAvgShedderHitCountHighThreshold` of 2 and the default `loadBalancerSheddingIntervalMinutes` of 1, this takes at least 2 minutes.
+
 ## Restart one broker at a time
 
 **Restart the current leader broker last in this rollout.** With the modular load manager, each broker runs a load-manager instance, but the leader normally makes assignment decisions for unowned bundles and schedules shedding. Keeping it running while the other brokers are replaced preserves continuity of those decisions and its view of their load reports.
